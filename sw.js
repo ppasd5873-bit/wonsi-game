@@ -1,0 +1,5 @@
+// 인터넷이 되면 새것을, 안 되면 담아 둔 것을 쓴다
+const V='wm-3aa7952f',L=["./", "app.webmanifest", "game.js", "net.js", "world.js", "data.js", "bgm.js", "bot.js", "img/atlas.js", "img/atlas.png"];
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(L)))});
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('wm-')&&n!==V).map(n=>caches.delete(n)))).then(()=>clients.claim())));
+addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin||e.request.url.includes('ver.json'))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const q=r.clone();caches.open(V).then(c=>c.put(e.request,q))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
