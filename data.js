@@ -84,7 +84,7 @@ export const SKILL = {
   care: ['새끼 돌보기', '다른 동료가 2배 빨리 나아요', '새끼를 품듯 곁에 앉아요', 'low'], pack: ['함께 사냥', '여럿이 같은 적을 치면 30% 세요', '둘레를 맴돌며 좋아해요', 'jump'], leap: ['덮치기', '처음 덮치는 힘이 2배예요', '머리를 들이밀어요', 'lean'],
   find: ['뼈 찾기', '사냥하면 뼈를 더 얻어요', '날개를 활짝 펴요', 'jump'], egg: ['알 부자', '아침에 알을 하나 더 줘요', '뒤뚱뒤뚱 다가와요', 'wag'] };
 // 한 마리마다 다른 성격: [이름, 하는 일]
-export const PERS = [['용감해요', '8% 세고 끝까지 안 물러나요'], ['겁이 많아요', '일찍 물러나지만 8% 빨라요'], ['먹보예요', '먹이를 주면 2배로 친해져요'], ['장난꾸러기예요', '놀아 주면 2배로 친해져요'], ['잠꾸러기예요', '기운이 빨리 차요'], ['호기심이 많아요', '특기를 더 자주 써요'], ['의젓해요', '12% 덜 다쳐요'], ['어리광쟁이예요', '쓰다듬으면 2배로 친해져요']];
+export const PERS = [['용감해요', '8% 세고 끝까지 안 물러나요'], ['겁이 많아요', '일찍 물러나지만 8% 빨라요'], ['먹보예요', '먹이를 주면 2배로 친해져요'], ['장난꾸러기예요', '놀아 주면 2배로 친해져요'], ['잠꾸러기예요', '스태미너가 빨리 차요'], ['호기심이 많아요', '특기를 더 자주 써요'], ['의젓해요', '12% 덜 다쳐요'], ['어리광쟁이예요', '쓰다듬으면 2배로 친해져요']];
 // 그날 원하는 것. food와 pet, play는 누구나, 나머지는 습성에 맞는 동물만
 export const WANT = { food: '배불리 먹고 싶어요', pet: '쓰다듬어 주면 좋겠어요', play: '같이 놀고 싶어요', water: '물가에 가고 싶어요', hunt: '함께 사냥하고 싶어요', run: '실컷 달리고 싶어요', herd: '다른 동료와 붙어 있고 싶어요', rest: '조용히 쉬고 싶어요', tree: '나무 곁에 가고 싶어요', fire: '모닥불을 쬐고 싶어요' };
 export const wantsOf = k => { const d = ANIMAL[k], l = ['food', 'pet', 'play']; if (d.swim || d.food === 'fish') l.push('water', 'water'); if (d.mean) l.push('hunt', 'hunt'); if (d.sk === 'run' || d.sp >= 4) l.push('run', 'run'); if (d.herd) l.push('herd', 'herd'); if (d.armor || d.atk === 'tail' || d.stam < 13) l.push('rest', 'rest'); if (d.sk === 'pick' || d.sk === 'gnaw') l.push('tree', 'tree'); if (d.w < 45 && !d.swim) l.push('fire'); return l; };
@@ -118,7 +118,7 @@ for (const [id, n, l, need, w = 1, o] of [
 ]) { MEMO[id] = l; a(id, n, 'memo', need, id, w, 1, o); }
 export const BUILD = B;
 /* 꾸미기 물건마다 하는 일(사용자가 정함): [종류, 값, 설명]. 새 물건을 넣으면 여기에도 넣는다.
-   누르는 것(종류마다 하루 한 번): give 재료, food 배부름, hp 체력, warm 온기, buff 5분 힘, bond 둘레 동료와 친해지기, heal 둘레 동료 체력(%), rest 둘레 동료 기운
+   누르는 것(종류마다 하루 한 번): give 재료, food 배부름, hp 체력, warm 온기, buff 5분 힘, bond 둘레 동료와 친해지기, heal 둘레 동료 체력(%), rest 둘레 동료 스태미너
    누르는 것(언제나): swap 바꾸기, sky 날씨, night 밤까지, ore 광석, day 들판의 일, call 동료 부르기, me 내 능력치, book 도감, boss 이긴 우두머리, pals 동료
    놓기만 하면 되는 것: put */
 export const FN = {
@@ -126,7 +126,7 @@ export const FN = {
   s_shell: ['put', 0, '밤에 둘레를 밝혀요'], s_foot: ['buff', 'run', '무리를 떠올려요. 5분 동안 더 빨리 걸어요'], s_honey: ['food', 18, '꿀을 떠먹어요. 배부름 +18'], s_perch: ['warm', 30, '불을 쬐어요. 온기 +30'], s_sand: ['night', 0, '모래로 밤까지 남은 때를 재요'], s_snow: ['bond', 3, '눈놀이를 해요. 둘레 동료와 친해져요'],
   s_lava: ['warm', 45, '뜨거운 돌을 쬐어요. 온기 +45'], s_vine: ['give', { berry: 5 }, '열매를 따요'], s_arch: ['buff', 'cut', '바위의 결을 읽어요. 5분 동안 더 빨리 캐요'], s_fog: ['sky', 0, '안개를 보고 날씨를 알려 줘요'], s_mush: ['hp', 20, '포자를 쐬어요. 체력 +20'], s_bfly: ['bond', 4, '나비와 놀아요. 둘레 동료와 친해져요'],
   s_ring: ['food', 14, '차려 먹어요. 배부름 +14'], s_wreath: ['give', { grain: 2 }, '곡식을 꺼내요'], s_salt: ['hp', 15, '소금 등 곁에서 쉬어요. 체력 +15'], s_ice: ['heal', 20, '시원하게 해 줘요. 둘레 동료 체력 +20%'], s_foots: ['hp', 25, '발을 담가요. 체력 +25'], s_boat: ['give', { fish: 1, wood: 2 }, '떠내려온 것을 꺼내요'],
-  s_maple: ['give', { wood: 3 }, '떨어진 가지를 주워요'], s_xylo: ['call', 0, '수정을 울려 따라오는 동료를 모아요'], s_bamb: ['rest', 0, '물을 먹여요. 둘레 동료 기운이 다 차요'], s_nest: ['give', { egg: 1 }, '들판에서 주운 알을 품어요. 먹는 알도 하루 한 번 나와요'], s_bolt: ['buff', 'hit', '벼락의 힘을 빌려요. 5분 동안 더 세게 때려요'], s_cliff: ['give', { fossil: 1 }, '돌 틈에서 화석을 꺼내요'],
+  s_maple: ['give', { wood: 3 }, '떨어진 가지를 주워요'], s_xylo: ['call', 0, '수정을 울려 따라오는 동료를 모아요'], s_bamb: ['rest', 0, '물을 먹여요. 둘레 동료 스태미너가 다 차요'], s_nest: ['give', { egg: 1 }, '들판에서 주운 알을 품어요. 먹는 알도 하루 한 번 나와요'], s_bolt: ['buff', 'hit', '벼락의 힘을 빌려요. 5분 동안 더 세게 때려요'], s_cliff: ['give', { fossil: 1 }, '돌 틈에서 화석을 꺼내요'],
   s_stal: ['put', 0, '밤에 둘레를 밝혀요'], s_map: ['day', 0, '오늘 들판에서 일어난 일을 알려 줘요'], s_flag: ['me', 0, '내 능력치를 봐요'],
   u_fdry: ['swap', [{ fish: 3 }, { roast: 4 }], '물고기 3마리로 구운 고기 4개를 만들어요'], u_smoke: ['swap', [{ meat: 3 }, { roast: 4 }], '생고기 3개로 구운 고기 4개를 만들어요'], u_pot: ['swap', [{ meat: 1, root: 1 }, { stew: 1 }], '생고기 1개와 뿌리채소 1개로 고깃국을 끓여요'],
   u_sack: ['give', { grain: 2 }, '곡식을 꺼내요'], u_bjar: ['give', { berry: 5 }, '열매를 꺼내요'], u_rhang: ['give', { root: 2 }, '뿌리채소를 꺼내요'], u_fbowl: ['give', { fish: 2 }, '물고기를 꺼내요'],
@@ -147,7 +147,7 @@ export const FN = {
   chime: ['sky', 0, '바람을 듣고 날씨를 알려 줘요'], bchime: ['sky', 0, '바람을 듣고 날씨를 알려 줘요'], menhir: ['night', 0, '그림자로 밤까지 남은 때를 알려 줘요'], dsign: ['day', 0, '오늘 들판에서 일어난 일을 알려 줘요'],
   drum: ['call', 0, '북을 쳐서 따라오는 동료를 모아요'], obsmir: ['me', 0, '내 능력치를 비춰 봐요'], cave: ['book', 0, '만난 동물을 그려 둔 도감을 봐요'], ocher: ['book', 0, '만난 동물을 그려 둔 도감을 봐요'], banner: ['boss', 0, '이긴 우두머리를 세어 봐요'],
   pond: ['heal', 20, '물을 먹여요. 둘레 동료 체력 +20%'], mudw: ['heal', 35, '진흙 목욕을 해요. 둘레 동료 체력 +35%'], sandw: ['heal', 25, '모래 목욕을 해요. 둘레 동료 체력 +25%'], shade: ['heal', 20, '그늘에서 쉬어요. 둘레 동료 체력 +20%'],
-  wtrough: ['rest', 0, '물을 먹여요. 둘레 동료 기운이 다 차요'], pondw: ['rest', 0, '물놀이를 해요. 둘레 동료 기운이 다 차요'], hayrack: ['give', { fiber: 4 }, '마른풀을 꺼내요'], eggs: ['give', { egg: 1 }, '들판에서 주운 알을 품어요. 먹는 알도 하루 한 번 나와요'],
+  wtrough: ['rest', 0, '물을 먹여요. 둘레 동료 스태미너가 다 차요'], pondw: ['rest', 0, '물놀이를 해요. 둘레 동료 스태미너가 다 차요'], hayrack: ['give', { fiber: 4 }, '마른풀을 꺼내요'], eggs: ['give', { egg: 1 }, '들판에서 주운 알을 품어요. 먹는 알도 하루 한 번 나와요'],
   dpost: ['bond', 2, '등을 긁어 줘요. 둘레 동료와 친해져요'], dball: ['bond', 3, '공놀이를 해요. 둘레 동료와 친해져요'], claws: ['bond', 2, '발톱을 갈아요. 둘레 동료와 친해져요'], chew: ['bond', 2, '뼈를 씹어요. 둘레 동료와 친해져요'], hurdle: ['bond', 3, '뛰어넘으며 놀아요. 둘레 동료와 친해져요'], flarch: ['bond', 2, '함께 지나가요. 둘레 동료와 친해져요'],
   p_tree: ['give', { wood: 2 }, '가지를 주워요'], p_pine: ['give', { wood: 2 }, '가지를 주워요'], p_palm: ['give', { berry: 2 }, '열매를 따요'], p_cactus: ['food', 5, '즙을 마셔요. 배부름 +5'], p_fern: ['give', { fiber: 2 }, '잎을 따요'], p_mush: ['food', 6, '버섯을 먹어요. 배부름 +6'], p_flower: ['bond', 1, '꽃을 나눠요. 둘레 동료와 친해져요'], p_reed: ['give', { fiber: 2 }, '줄기를 따요'], p_rock: ['give', { stone: 2 }, '돌을 떼어요'],
   f_dirt: ['put', 0, '걸음이 5% 빨라요'], f_log: ['put', 0, '걸음이 10% 빨라요'], f_stone: ['put', 0, '걸음이 15% 빨라요'], f_step: ['put', 0, '걸음이 15% 빨라요'], f_red: ['put', 0, '걸음이 5% 빨라요'], f_bridge: ['put', 0, '물 위를 걸어요'], f_hay: ['put', 0, '밟고 있으면 온기가 천천히 줄어요'], f_pelt: ['put', 0, '밟고 있으면 온기가 천천히 줄어요'],
@@ -237,7 +237,7 @@ Object.assign(ANIMAL, {
 });
 for (const k in ANIMAL) if (ANIMAL[k][1].boss) ANIMAL[k][1].hp = Math.round(ANIMAL[k][1].hp * 1.5);
 export const BOSS = { 2: 'b_dein', 3: 'b_tri', 4: 'b_steg', 5: 'b_anky', 6: 'b_giga', 7: 'b_mam', 17: 'b_mam', 8: 'b_rex', 18: 'b_rex', 9: 'b_spino', 11: 'b_spino', 19: 'b_spino', 20: 'b_steg', 21: 'b_anky', 22: 'b_tri', 23: 'b_giga', 24: 'b_dein', 25: 'b_giga' };
-/* 고증: [분류, 살던 때, 크기, 알려진 습성, 기운(쉬지 않고 달리는 초), 싸우는 법]. herd 떼, atk charge 들이받기 / tail 꼬리, armor 덜 아픔, swim 물 */
+/* 고증: [분류, 살던 때, 크기, 알려진 습성, 스태미너(쉬지 않고 달리는 초), 싸우는 법]. herd 떼, atk charge 들이받기 / tail 꼬리, armor 덜 아픔, swim 물 */
 const D = '공룡', P = '포유류', LK = '백악기 후기', LJ = '쥐라기 후기', IA = '빙하기';
 export const FACT = {
   trike: [D, LK, '길이 8~9m', '뿔로 서로 밀치며 싸운 상처가 머리뼈에 남아 있어요', 20, { atk: 'charge' }], para: [D, LK, '길이 9~10m', '속이 빈 볏으로 낮고 큰 소리를 냈을 거예요', 30, { herd: 1 }], stego: [D, LJ, '길이 7~9m', '꼬리 가시로 알로사우루스를 찌른 흔적이 있어요', 15, { atk: 'tail' }],
@@ -273,7 +273,7 @@ export const FACT = {
 /* 길들이는 법: [먹이, 때]. 때 = calm 화나지 않았을 때, weak 체력 절반 아래, tired 지쳤을 때, fire 모닥불 곁. 실제로 길들인 기록이 아니라 먹이와 습성에 맞춰 정한 게임 규칙이다 */
 const TAME = { ptera: ['fish', 'calm'], rham: ['fish', 'calm'], argen: ['meat', 'calm'], trike: ['fiber', 'calm'], para: ['fiber', 'calm'], stego: ['fiber', 'calm'], ankylo: ['root', 'calm'], brachio: ['berry', 'calm'], raptor: ['meat', 'weak'], rex: ['meat', 'weak'], galli: ['grain', 'tired'], compy: ['meat', 'calm'], mammoth: ['fiber', 'calm'], sabre: ['meat', 'tired'], dodo: ['grain', 'calm'], boar: ['root', 'calm'], beaver: ['fiber', 'calm'], rhino: ['fiber', 'tired'], turtle: ['berry', 'calm'], croc: ['fish', 'weak'], spino: ['fish', 'weak'], pachy: ['berry', 'tired'], theri: ['berry', 'calm'], dilo: ['meat', 'weak'], iguano: ['fiber', 'calm'], styra: ['fiber', 'tired'], giga: ['meat', 'weak'], ovi: ['grain', 'calm'], proto: ['root', 'calm'], carno: ['meat', 'weak'], coryth: ['berry', 'calm'], diplo: ['fiber', 'calm'], allo: ['meat', 'weak'], pachyr: ['fiber', 'tired'], nanuq: ['meat', 'weak'], deinoc: ['fish', 'calm'], maia: ['berry', 'calm'], kentro: ['fiber', 'calm'], cbear: ['root', 'calm'], megalo: ['berry', 'tired'], sloth: ['berry', 'calm'], glypto: ['fiber', 'calm'], bison: ['fiber', 'tired'], wolf: ['meat', 'fire'], horse: ['grain', 'tired'], paracer: ['berry', 'calm'], edmonto: ['berry', 'calm'], bary: ['fish', 'weak'], tarbo: ['meat', 'weak'], korea: ['fiber', 'calm'], plateo: ['fiber', 'calm'], lambeo: ['berry', 'calm'], mega: ['meat', 'weak'], euoplo: ['root', 'calm'], sino: ['meat', 'calm'], terror: ['meat', 'tired'], moa: ['grain', 'calm'], diproto: ['root', 'calm'], entelo: ['meat', 'weak'], macrau: ['fiber', 'tired'], elasmo: ['fiber', 'tired'], amarga: ['berry', 'calm'], psitt: ['root', 'calm'], penta: ['fiber', 'tired'], elasau: ['fish', 'calm'], plesi: ['fish', 'calm'], liopl: ['fish', 'weak'], cerato: ['meat', 'weak'], concav: ['meat', 'weak'], yuty: ['meat', 'weak'], niger: ['fiber', 'calm'], sinoc: ['fiber', 'tired'], camara: ['fiber', 'calm'], troo: ['meat', 'tired'], cryo: ['meat', 'weak'], ouran: ['fiber', 'calm'], dimet: ['meat', 'fire'], deinoth: ['fiber', 'calm'], chali: ['berry', 'calm'], thyla: ['meat', 'tired'], megala: ['meat', 'weak'], titano: ['meat', 'weak'], procop: ['fiber', 'tired'], hyena: ['meat', 'fire'], musk: ['fiber', 'tired'] };
 for (const k in TAME) Object.assign(ANIMAL[k][1], { food: TAME[k][0], tame: TAME[k][1] }); for (const k of ['galli', 'horse', 'megalo']) ANIMAL[k][1].shy = 1; for (const k of ['boar', 'ovi', 'galli', 'deinoc', 'dodo']) ANIMAL[k][1].diet = '잡식';
-// 튼튼한 정도: [이름, 체력, 힘, 기운, 크기]. 태어날 때 정해진다
+// 튼튼한 정도: [이름, 체력, 힘, 스태미너, 크기]. 태어날 때 정해진다
 export const GRADE = [['약함', .75, .85, .8, .93], ['보통', 1, 1, 1, 1], ['튼튼함', 1.35, 1.15, 1.25, 1.06], ['아주 튼튼함', 1.8, 1.35, 1.6, 1.13]];
 // 사람을 대하는 태도: near 다가와 구경, flee 멀리 달아남, wary 슬금슬금 비킴, pro 무리가 함께 지킴, watch 멈춰 서서 지켜봄, tuck 웅크림, calm 신경 안 씀
 export const MAN = { near: '사람을 겁내지 않고 다가와요', flee: '사람을 보면 달아나요', wary: '가까이 가면 슬금슬금 비켜요', pro: '하나를 때리면 무리가 함께 덤벼요', watch: '가까이 가면 멈춰 서서 지켜봐요', tuck: '가까이 가면 웅크려 버텨요', calm: '사람이 와도 신경 쓰지 않아요', hunt: '빙 돌며 노리다가 덮쳐요', sky: '사람이 다가가면 날아올라요' };
