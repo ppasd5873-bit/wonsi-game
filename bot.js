@@ -1,6 +1,6 @@
 // 「AI가 하는 것 보기」의 두뇌: 사람과 똑같은 규칙으로 모으고, 만들고, 짓고, 꾸미고, 공룡을 길들인다.
 // 진짜 클로드가 조종하는 것이 아니라 정해 둔 생각 순서로 움직인다. 기록은 저장하지 않는다.
-import { ORE, BUILD, NAT, ANIMAL, MAT, TOOL, TMAX, DISH, bareNo } from './data.js';
+import { ORE, BUILD, NAT, ANIMAL, MAT, TOOL, tMax, DISH, bareNo } from './data.js';
 
 export function makeBot(G) {
   const B = { txt: '둘러보는 중' }, R = n => Math.random() * n | 0, pickR = l => l[R(l.length)], inv = () => G.S().inv;
@@ -16,13 +16,13 @@ export function makeBot(G) {
   function gather(k) {
     const s = G.S(), src = k === 'grain' ? ['grass'] : k === 'root' ? ['fern'] : Object.keys(NAT).filter(n => NAT[n][2][k] && !bareNo(n, s.tool)); if (k === 'egg' || !src.length || k === 'bone' && Math.random() < .5) return hunt(k === 'egg' ? 'meat' : k);
     let b = null, q = 1e9; for (let i = -17; i < 18; i++) for (let j = -17; j < 18; j++) { const x = Math.floor(s.x) + i, y = Math.floor(s.y) + j, n = G.W.nat(x, y); if (!n || !src.includes(n) || isBad(x + ',' + y)) continue; const d = Math.hypot(i, j) - Math.min(6, NAT[n][2][k] || 1); if (d < q) { q = d; b = { n, x, y }; } }
-    if (!b && ORE.includes(k)) { let c = null, q2 = 1e9; for (const p in s.or || {}) { const [x, y] = p.split(',').map(Number), n = G.W.nat(x, y), d = Math.hypot(x - s.x, y - s.y); if (src.includes(n) && d < q2 && !isBad(p)) { q2 = d; c = [x, y, p]; } } if (c && q2 > 3) { set(`${MAT[k]} 찾아가는 중`); last = c[2]; const v = Math.min(1, 12 / q2); return G.go({ x: s.x + (c[0] - s.x) * v, y: s.y + (c[1] + 1 - s.y) * v, r: 1.5 }); } return roam({ cu: 35, obs: 85, iron: 180 }[k]); }
+    if (!b && ORE.includes(k)) { let c = null, q2 = 1e9; for (const p in s.or || {}) { const [x, y] = p.split(',').map(Number), n = G.W.nat(x, y), d = Math.hypot(x - s.x, y - s.y); if (src.includes(n) && d < q2 && !isBad(p)) { q2 = d; c = [x, y, p]; } } if (c && q2 > 3) { set(`${MAT[k]} 찾아가는 중`); last = c[2]; const v = Math.min(1, 12 / q2); return G.go({ x: s.x + (c[0] - s.x) * v, y: s.y + (c[1] + 1 - s.y) * v, r: 1.5 }); } return roam({ cu: 35, ag: 55, au: 88, obs: 125, iron: 180, sc: 280 }[k]); }
     if (!b) return NAT[src[0]] && ['hide', 'meat', 'bone'].includes(k) ? hunt(k) : roam(); set(`${NAT[b.n][0]}에서 ${MAT[k]} 모으는 중`); last = b.x + ',' + b.y; G.act(b);
   }
   const need = c => { for (const k in c) if (inv()[k] < c[k]) { gather(k); return false; } return true; };
 
   /* 할 일 만들기 */
-  const tool = k => ({ run() { const l = G.S().tool[k], c = TOOL[k][2](l); if (l >= TMAX) return true; if (!need(c)) return false; set(`${TOOL[k][0]} 만드는 중`); G.make(k); wait = 1.2; return true; } });
+  const tool = k => ({ run() { const l = G.S().tool[k], c = TOOL[k][2](l); if (l >= tMax(k)) return true; if (!need(c)) return false; set(`${TOOL[k][0]} 만드는 중`); G.make(k); wait = 1.2; return true; } });
   const build = (id, x, y) => ({ n: 0, run() {
     const b = BUILD[id], y1 = G.why(b, x, y); if (y1 && y1 !== '내가 서 있는 자리예요') return true; if (!need(b.need)) return false; set(`${b.n} ${b.k === 'kit' ? '짓는' : '놓는'} 중`);
     const cx = x + b.w / 2, cy = y + b.h + .9, set1 = () => { if (y1 && dist(cx, y + b.h / 2) < 1.4) { const s = G.S(); if (this.n++ > 2) return true; G.go({ x: s.x + (Math.random() - .5) * 5, y: s.y + 2, r: .5 }); return false; } G.put(b, x, y, true); if (b.tag === 'bed') bed = [x, y]; wait = b.k === 'w' || b.k === 'f' ? .3 : .9; return true; };
@@ -48,7 +48,7 @@ export function makeBot(G) {
   }
   // 다 지은 뒤: 둘레를 계속 꾸민다
   const DECO = ['p_flower', 'p_tree', 'p_fern', 'p_mush', 'potfl', 'vase', 'statue', 'glow', 'arch', 'pond', 'menhir', 'torch', 'stump', 'bench', 'drum', 'banner', 'skull', 'chime', 'basket', 'logs', 'pots', 'spears', 'brazier', 'dball', 'hayrack', 'field', 'fgrain', 'froot', 'feast', 'hammock', 'spring', 'dbed', 'stable', 'f_step', 'f_stone'];
-  function more() { const [x, y] = H, r = Math.random(); if (r < .1) return steps.push(tame()); if (r < .2) return steps.push(tool(pickR(Object.keys(TOOL).filter(k => G.S().tool[k] < (G.S().tool.pick < 4 && k !== 'pick' && ['axe', 'spear', 'bow', 'sickle'].includes(k) ? G.S().tool.pick : TMAX)).concat('pick')))); if (r < .28) return steps.push(cook()); steps.push(build(pickR(DECO), x + R(28) - 9, y + R(18) - 5)); }
+  function more() { const [x, y] = H, r = Math.random(); if (r < .1) return steps.push(tame()); if (r < .2) return steps.push(tool(pickR(Object.keys(TOOL).filter(k => G.S().tool[k] < (G.S().tool.pick < 5 && k !== 'pick' && ['axe', 'spear', 'bow', 'sickle'].includes(k) ? G.S().tool.pick : tMax(k))).concat('pick')))); if (r < .28) return steps.push(cook()); steps.push(build(pickR(DECO), x + R(28) - 9, y + R(18) - 5)); }
 
   B.tick = dt => {
     now += dt; if ((wait -= dt) > 0 || G.busy()) return; const s = G.S(), me = G.me;
