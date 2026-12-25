@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="img/app180.png"><link rel="icon" href="img/app192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="원시 맨땅"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#7aae3e">
-<script>window.APP='3aa7952f';if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>window.APP='4822930c';if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <style>
 :root{--W:100vw;--H:100vh;color-scheme:light;--ink:#3b2114;--pan:#f3dfae;--pan2:#e4c888;--dim:#7a5633;--key:#b5482f;--sl:max(8px,env(safe-area-inset-left));--sr:max(8px,env(safe-area-inset-right));--sb:max(8px,env(safe-area-inset-bottom));--st:max(8px,env(safe-area-inset-top))}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -81,6 +81,16 @@ body:not(.touch) #bag{grid-template-columns:repeat(22,clamp(27px,calc((var(--W) 
 #tl{width:206px}#tl .st{grid-template-columns:44px 1fr 48px}#tl .st::after{content:attr(data-n);text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.touch #tl{width:168px}.touch #tl .st{grid-template-columns:38px 1fr 46px}
 /* PC 단축키 표시, 왼쪽 위 칸은 누르면 능력치 */
 #tl{cursor:pointer;pointer-events:auto}body:not(.touch) .bt[data-k]{position:relative}body:not(.touch) [data-k].bt::after{content:attr(data-k);position:absolute;left:4px;top:2px;font:600 10.5px/1 "IBM Plex Sans KR",sans-serif;opacity:.7}body:not(.touch) #bag [data-k]::after{content:attr(data-k);position:absolute;left:3px;top:2px;font:600 10.5px/1 "IBM Plex Sans KR",sans-serif;color:var(--ink)}body:not(.touch) #bX{padding-left:16px}
+/* 폰 화면 고르게: 위 두 칸은 높이 84, 단추는 40 넘게, 글자는 17, 사이는 6 */
+.touch #tl{width:168px;min-height:84px;padding:5px 9px;display:grid;align-content:space-evenly}.touch #tl .st{margin:0;font-size:12.5px}.touch #tl .st i{height:12px}.touch #tl .st i i{height:100%}.touch #clk{font-size:17px}
+.touch #tr{grid-template-columns:auto auto;gap:6px;align-items:start}.touch #map{width:84px;height:84px;grid-area:1/2}.touch #tr div{display:grid;gap:4px;grid-area:1/1}.touch #tr div+div{display:none}.touch #tr .bt{width:86px;height:40px;padding:0;font-size:17px}.touch #bX{order:-1}.rot:not(.ttl) #bL{display:none}
+.touch #goal{max-width:calc(var(--W) - 384px)}.touch #goal b{font-size:18px;line-height:1.15}.touch #goal span{font-size:13px;line-height:1.25}.touch #bsb{width:min(460px,calc(var(--W) - 384px))}
+.touch #br{grid-template-columns:86px 108px}.touch #br .bt,.touch #br #bP{font-size:17px}.touch #br #bN{height:94px}.touch #bNn{font-size:14px}.touch #bNv{font-size:20px}
+.touch #bag{left:calc(50% - 32px);grid-template-columns:repeat(8,clamp(36px,calc((var(--W) - 400px) / 8),46px))}.touch #bag button{height:38px}.touch #bag b{font-size:12.5px}.touch.lefty #bag{left:calc(50% + 32px)}
+@media(max-height:520px){.touch #msg{top:calc(var(--st) + 92px)}.touch.bld #msg{top:calc(var(--st) + 4px)}.touch .sm .r,.touch .sm.wide .r{min-height:50px;padding:3px 7px}.touch .sm.wide .r b{font-size:15px}.touch .sm.wide .r span{font-size:12px}}
+@media(max-height:520px){.touch.bld #tl{display:none}.touch.bld #joy{bottom:calc(var(--sb) + 174px)}.touch.bld.lefty #joy{right:calc(var(--sr) + 100px)}}
+@media(max-height:330px){.touch .sm.wide .r{min-height:42px}}
+@media(max-width:620px){.touch #goal{top:calc(var(--st) + 92px);max-width:calc(var(--W) - 120px)}.touch #bag,.touch.lefty #bag{left:50%}.touch #bsb{width:calc(var(--W) - 24px);top:calc(var(--st) + 136px)}}
 </style>
 </head>
 <body>
