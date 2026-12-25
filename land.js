@@ -43,9 +43,9 @@ export function landEvents(C) {
   };
   function start(l) {
     const e = EV[l]; if (!e) return false; c = { l, e, t: 0, dt: 0, z: [], ar: [], sp: [], ro: [], k: {}, f: null, sw: null, slow: 1, wind: 0 };
-    const seen = S().le ||= {}, first = !seen[l]; seen[l] = (seen[l] || 0) + 1; say(`${e[0]}: ${e[1]}`); C.chime(); e[3]?.(); if (first) C.xp(5); C.ct('lev'); return true;
+    const seen = S().le ||= {}, first = !seen[l]; seen[l] = (seen[l] || 0) + 1; say(`${e[0]}: ${e[1]}`); C.chime(); e[3]?.(); if (first) { C.xp(5); c.first = 1; } C.ct('lev'); return true;
   }
-  const stop = () => { c = null; wait = LEV.min + rnd() * LEV.more; };
+  const stop = () => { if (c?.first && c.t > 5) C.memo(c.l); c = null; wait = LEV.min + rnd() * LEV.more; };
   const hit = (n, o) => { if (fly() || C.me.sleep) return; C.hurt(n); if (o?.cold) S().warm = Math.max(0, S().warm - o.cold); };
   function take(p) {
     if (p.fake) { C.burst(p.x, p.y - .4, '#ffffff', 10); C.float('신기루였어요', p.x, p.y - 1, '#ffffff'); return true; }
