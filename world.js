@@ -1,9 +1,12 @@
 // 「원시 맨땅」 끝없는 땅: 자리 번호만으로 땅 종류와 자라는 것을 정하고, 바꾼 것만 기록(S.m)에 남긴다
-import { LAND, NAT, BUILD } from './data.js';
+import { LAND, NAT, BUILD, OID, oreT } from './data.js';
+const OP = [.13, .075, .06, .05, .04, .03];
+/* 지도 번호(시드, 사용자가 정함): 캐릭터마다 다른 땅. 0은 예전 캐릭터의 지도라 바꾸지 않는다 */
+let SD = 0; const setSd = n => { n = n | 0; if (setSd.n === n) return false; setSd.n = n; SD = Math.imul(n, 0x9E3779B1) | 0; return true; }; setSd.n = 0;
 
 export const T = 32, CH = 16;                                               // 땅 한 칸(점), 한 묶음(칸)
 export const K = (x, y) => x + ',' + y;
-export const h2 = (x, y, s) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 16, 2246822519); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
+export const h2 = (x, y, s) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177) + SD | 0; h = Math.imul(h ^ h >>> 13, 1274126177); h = Math.imul(h ^ h >>> 16, 2246822519); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
 const sm = t => t * t * (3 - 2 * t), vn = (x, y, s) => { const i = Math.floor(x), j = Math.floor(y), u = sm(x - i), v = sm(y - j), a = h2(i, j, s), b = h2(i + 1, j, s), c = h2(i, j + 1, s), d = h2(i + 1, j + 1, s); return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v; };
 const fbm = (x, y, s) => ((vn(x, y, s) * .55 + vn(x * 2.1 + 9, y * 2.1, s + 7) * .3 + vn(x * 4.3, y * 4.3 + 5, s + 13) * .15) - .5) * 1.9 + .5;
 
@@ -17,7 +20,7 @@ export function gen(x, y) { if (y > 20000) return cave(x, y); const r = gen2(x, 
 function gen2(x, y) { const r = gen1(x, y); if (r < 2 || x * x + y * y < 115600) return r; const q = fbm(x / 80 + 10, y / 80, 41), w = fbm(x / 80, y / 80 + 30, 43); if (r === 7) return q < .52 ? 17 : r; if (r === 2) return w > .55 ? 19 : r; return q < .34 ? 14 : q > .66 ? 15 : w < .33 ? 16 : w > .67 ? 18 : Math.abs(q - w) < .035 ? 19 : r; }
 function gen1(x, y) { const r = gen0(x, y); if (r < 3 || x * x + y * y < 28900) return r; const q = fbm(x / 70 + 40, y / 70, 31), w = fbm(x / 95, y / 95 + 60, 37); return q < .3 && r !== 7 ? 11 : q > .7 ? 10 : w > .7 && r !== 7 ? 12 : w < .28 ? 13 : r; }
 function gen0(x, y) {
-  const d = Math.hypot(x, y), k = sm(Math.max(0, Math.min(1, 1 - (d - 12) / 26))), px = (x - 10) / 4.6, py = (y + 7) / 3.2, pond = px * px + py * py;
+  const d = Math.hypot(x, y), k = sm(Math.max(0, Math.min(1, 1 - (d - 12) / 26))), px = (x - (SD ? Math.round(Math.cos(SD) * 12) : 10)) / 4.6, py = (y + (SD ? Math.round(Math.sin(SD) * 11) : 7)) / 3.2, pond = px * px + py * py;
   if (pond < .5) return 0; if (pond < 1) return 1; if (pond < 1.5) return 2;
   let e = fbm(x / 40, y / 40, 1), t = fbm(x / 105, y / 105, 2), m = fbm(x / 62, y / 62, 3); e += (.55 - e) * k; t += (.5 - t) * k; m += (.45 - m) * k;
   if (e < .2) return 0; if (e < .27) return 1; if (e < .315) return 2; if (e > .84 && t > .42) return 8;
@@ -26,11 +29,14 @@ function gen0(x, y) {
 
 export function makeWorld(getS) {
   const types = new Map(), tiles = new Map(); const M = () => getS().m;
-  const base = (x, y) => { const cx = Math.floor(x / CH), cy = Math.floor(y / CH), k = K(cx, cy); let a = types.get(k); if (!a) { if (types.size > 4000) types.clear(); a = new Uint8Array(CH * CH); for (let j = 0; j < CH; j++) for (let i = 0; i < CH; i++) a[j * CH + i] = gen(cx * CH + i, cy * CH + j); types.set(k, a); } return a[(y - cy * CH) * CH + x - cx * CH]; };
+  const sync = () => { if (setSd(getS().sd)) { types.clear(); tiles.clear(); jobs.clear(); ver.clear(); } };
+  const base = (x, y) => { if ((getS().sd | 0) !== setSd.n) sync(); const cx = Math.floor(x / CH), cy = Math.floor(y / CH), k = K(cx, cy); let a = types.get(k); if (!a) { if (types.size > 4000) types.clear(); a = new Uint8Array(CH * CH); for (let j = 0; j < CH; j++) for (let i = 0; i < CH; i++) a[j * CH + i] = gen(cx * CH + i, cy * CH + j); types.set(k, a); } return a[(y - cy * CH) * CH + x - cx * CH]; };
   const land = (x, y) => M()[K(x, y)]?.g ?? base(x, y);
   // 그 칸에 저절로 자란 것. 없으면 ''
   // 광석: 바위 자리 가운데 일부가 광석이 된다. 멀리 갈수록 단단한 것이 나온다
-  function ore(k, x, y) { if (k !== 'rock' && k !== 'basalt' && k !== 'crystal') return k; const cv = y > 20000 && getS().cv, o = getS().st || [0, 0]; if (cv) { const d = Math.hypot(cv[0] - o[0], cv[1] - o[1]), q = h2(x, y, 97); return d > 260 && q < .08 ? 'n_sc' : d > 160 && q < .2 ? 'n_iron' : d > 110 && q < .34 ? 'n_obs' : d > 75 && q < .45 ? 'n_au' : d > 45 && q < .56 ? 'n_ag' : q < .7 ? 'n_cu' : k; } const d = Math.hypot(x - Math.floor(o[0]), y - Math.floor(o[1])), q = h2(x, y, 97); return d > 260 && q < .025 ? 'n_sc' : d > 160 && q < .06 ? 'n_iron' : d > 110 && q < .11 ? 'n_obs' : d > 75 && q < .16 ? 'n_au' : d > 45 && q < .22 ? 'n_ag' : d > 24 && q < .34 ? 'n_cu' : k; }
+  function ore(k, x, y) { if (k !== 'rock' && k !== 'basalt' && k !== 'crystal') return k; const cv = y > 20000 && getS().cv, o = getS().st || [0, 0], d = cv ? Math.hypot(cv[0] - o[0], cv[1] - o[1]) : Math.hypot(x - Math.floor(o[0]), y - Math.floor(o[1])), t = oreT(d), q = h2(x, y, 97); let s = 0;
+    /* 그 거리에서 가장 좋은 광석이 가장 많고, 앞 단계 광석은 멀리 갈수록 드물다 */
+    for (let i = cv ? Math.max(0, t) : t; i >= 0; i--) { s += OP[i] * (i === t ? 1.7 : i === t - 1 ? 1 : .45) * (cv ? 2.8 : 1); if (q < s) return 'n_' + OID[i]; } return k; }
   function nat(x, y) {
     const m = M()[K(x, y)]; if (m && (m.f || m.w || m.o || m.p || m.g != null || m.n && m.n > getS().sec)) return ''; if (x * x + y * y < 10 || y > 20000 && ((y - CY) % 64 + 64) % 64 < 27) return ''; /* 동굴 들머리는 비워 둔다 */ const r = h2(x, y, 11); let s = 0;
     for (const [k, p] of LAND[base(x, y)][2]) { s += p; if (r < s) { if (NAT[k][4] > .3 && k !== 'bush' && nearBig(x, y)) return ''; return ore(k, x, y); } } return '';
@@ -74,7 +80,7 @@ export function makeWorld(getS) {
       for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const s = K(x + i, y + j); if (rooms.has(s) || bad.has(s) || wallAt(x + i, y + j)) continue; const seen = new Set([s]), st = [[x + i, y + j]]; let ok = true; while (st.length) { const [a, b] = st.pop(); for (const [c, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = K(a + c, b + d); if (seen.has(n) || wallAt(a + c, b + d)) continue; if (seen.size > 200 || bad.has(n)) { ok = false; st.length = 0; break; } seen.add(n); st.push([a + c, b + d]); } } if (ok) { const r = { id: list.length + 1, t: seen, roof: new Map() }; list.push(r); for (const n of seen) rooms.set(n, r); } else for (const n of seen) bad.add(n); } }
     for (const r of list) { const all = new Set(r.t); for (const k of r.t) { const [x, y] = k.split(',').map(Number); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if (wallAt(x + i, y + j)) all.add(K(x + i, y + j)); } let cur = new Set(all), d = 0; while (cur.size) { const nx = new Set(); for (const k of cur) { const [x, y] = k.split(',').map(Number); let edge = false; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!cur.has(K(x + i, y + j))) edge = true; if (edge) r.roof.set(k, d); else nx.add(k); } cur = nx; d++; } r.l = [...r.t].map(k => k.split(',').map(Number)); for (const k of r.roof.keys()) { const l = roofs.get(k); l ? l.push(r) : roofs.set(k, [r]); } r.door = [...all].some(k => M()[k]?.w && BUILD[M()[k].w].door); }
   }
-  return { base, land, nat, chunk, dirty, tick, index, wallAt, room: (x, y) => rooms.get(K(Math.floor(x), Math.floor(y))), roofAt: (x, y, no) => { const l = roofs.get(K(x, y)); return l && (l[0] !== no ? l[0] : l[1]); }, ahead, get rev() { return rev; }, get rooms() { return list; }, get lights() { return lights; }, get fires() { return fires; }, clear() { tiles.clear(); jobs.clear(); ver.clear(); } };
+  return { base, land, nat, chunk, dirty, tick, index, wallAt, room: (x, y) => rooms.get(K(Math.floor(x), Math.floor(y))), roofAt: (x, y, no) => { const l = roofs.get(K(x, y)); return l && (l[0] !== no ? l[0] : l[1]); }, ahead, get rev() { return rev; }, get rooms() { return list; }, get lights() { return lights; }, get fires() { return fires; }, sync, clear() { tiles.clear(); jobs.clear(); ver.clear(); } };
 }
 
 /* ── 벽, 울타리, 바닥, 지붕 무늬: 코드로 찍는 도트 ── */

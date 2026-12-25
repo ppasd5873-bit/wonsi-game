@@ -311,6 +311,15 @@ export const RUIN = [
   ['무너진 돌문', [['rgate', -1, -1], ['rgate', -5, 3], ['menhir', 4, 3], ['menhir', 5, -2], ['lampS', -3, 1], ['lampS', 2, 1]], { stone: 14, flint: 6 }],
   ['거인 공룡의 머리뼈', [['bigsk', -1, -1], ['ribs', 3, 2], ['tusk', -4, 2], ['bfoot', -5, -3]], { bone: 14, fossil: 2 }],
   ['돌계단 제단', [['steps', -1, -2], ['well', 3, 1], ['brazier', -3, 1], ['brazier', 1, 3], ['totem', -4, -2], ['totem', 4, -2], ['bfoot', -4, 4]], { stone: 10, hide: 4, fossil: 1 }],
+  // 9번부터(2026-12-25)는 새로 찾는 유적에만 섞인다. 끝의 것은 그곳에 있는 동물 [종, 수, 길들이기 쉬움]
+  ['맹수 소굴', [['ribs', -2, -2], ['skull', 2, 1], ['bfoot', -4, 2], ['skull', -1, 3], ['tusk', 3, -2]], { bone: 18, hide: 8, fossil: 1 }, ['hyena', 2]],
+  ['버려진 공룡 마당', [['stable', -2, -3], ['trough', 3, 0], ['hayrack', -4, 1], ['dball', 1, 2], ['dsign', 4, 3]], { grain: 8, fiber: 10 }, ['proto', 1, 1]],
+  ['옛 토기 가마', [['kiln', -2, -2], ['pots', 1, 0], ['agjar', 3, -2], ['logs', -4, 1], ['slab', 1, 2], ['vase', -2, 3]], { clay: 14, cu: 6 }],
+  ['해 무늬 터', [['u_sun', 0, -3], ['menhir', -4, -2], ['menhir', 4, -2], ['menhir', -3, 3], ['menhir', 3, 3], ['lampS', 0, 1]], { flint: 14, ag: 4 }],
+  ['큰 공룡 둥지', [['s_nest', -1, -1], ['nest', 3, 1], ['eggs', -4, 1], ['eggl', 2, -3]], { egg: 4, fiber: 8 }, ['maia', 1]],
+  ['고기잡이 터', [['s_boat', 0, 0], ['u_fdry', -4, -1], ['basket', 2, 2], ['u_fbowl', 3, -2], ['shells', -2, 2]], { fish: 8, wood: 10 }],
+  ['화석 캐던 자리', [['f_ammo', -3, -2], ['f_rap', 0, -1], ['u_fstel', 3, -2], ['f_trilo', -1, 2], ['slab', 2, 2]], { fossil: 5, stone: 8 }],
+  ['소금 바위 뜰', [['s_stal', -3, -1], ['glow', 0, -2], ['s_salt', 2, 1], ['amberD', -1, 2], ['glow', 4, -2]], { flint: 8, fossil: 2 }],
 ];
 
 /* ── 처음 할 일: [글, 방법, 지금 수(S), 채울 수] ── */
@@ -318,6 +327,8 @@ export const RUIN = [
 export const bareNo = (n, tool) => { const v = NAT[n]; return v && v[3] && v[1] >= 5 && !tool[v[3]] ? v[3] : ''; };
 export const slowM = (n, tool) => 1 / (1 + .35 * Math.max(0, ORP[NAT[n][6] || 0] - (ORP[tool[NAT[n][3]] || 0] || 0)));
 /* 따라가기 할 일은 짧고 간단하게(사용자가 정함). 끝 숫자가 0인 것은 건너뛴다(순서가 기록에 남아서 지우지 않는다) */
+/* 광석이 나오기 시작하는 거리(처음 자리에서, 사용자가 정함: 돌은 곁에, 좋은 것일수록 멀리) */
+export const OID = ['cu', 'ag', 'au', 'obs', 'iron', 'sc'], OD = [30, 80, 150, 230, 320, 430], oreT = d => { let t = -1; while (t < 5 && d > OD[t + 1]) t++; return t; };
 export const GOAL = [
   ['열매 3개 따기', '빨간 열매 덤불에서 따요', s => s.ct.berry || 0, 3], ['나무와 풀 모으기', '떨어진 가지와 긴 풀을 주워요', s => Math.min(s.ct.wood || 0, 6) + Math.min(s.ct.fiber || 0, 6), 6], ['돌도끼 만들기', '「도구」에서 만들어요', s => s.tool.axe, 1], ['모닥불 놓기', '꾸미기 → 살림', s => s.ct.b_fire || 0, 1],
   ['창 만들기', '「도구」에서 만들어요', s => s.tool.spear, 1], ['동물 한 마리 사냥하기', '도도새가 쉬워요', s => s.ct.hunt || 0, 1], ['고기 굽기', '모닥불에서 구워요', s => s.ct.roast || 0, 1], ['움막 짓기', '꾸미기 → 움막 한 번에', s => s.ct.hut || 0, 1],
