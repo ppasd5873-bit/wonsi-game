@@ -49,8 +49,7 @@ export const DUR = { axe: [140, 190, 240, 300, 370, 450, 560], pick: [140, 190, 
 export const ticon = (k, l) => 'i_' + k + (ORET.includes(k) ? ['', '', '3', 's', 'g', '4', '5', 'x'][l] || '' : '');
 // 가방: 한 칸에 한 가지를 STK개까지. SLOT[가방 단계] = 칸 수
 export const STK = 50, SLOT = [16, 22, 29, 37, 46, 56]; /* 극한에 맞춰 줄임(예전 26~90). 필요 없는 것은 버리거나 창고에 */
-/* 무게(사용자가 가방에 무게 제한을 넣으라고 함): 재료 하나의 무게와 가방 단계마다 들 수 있는 무게. 큰 초식 동료가 따라오면 더 든다 */
-export const WT = { wood: 1, stone: 2, flint: 1, rcu: 3, rag: 3, rau: 4, riron: 4, cu: 2, ag: 2, au: 3, obs: 3, iron: 3, sc: 2, fiber: .2, clay: 2, hide: .5, bone: 1, fossil: 2, berry: .1, meat: .5, fish: .5, roast: .4, stew: .5, grain: .1, root: .3, egg: .3, bread: .2, steam: .3, plate: .5 }, WMAX = [300, 420, 560, 720, 900, 1100];
+/* 가방 무게는 사용자가 빼라고 했다(2026-12-26). 다시 넣지 않기. 가방은 칸 수로만 잰다 */
 export const TMAX = 5, tMax = k => ORET.includes(k) ? 7 : TMAX, LV2 = ['', '거친 ', '튼튼한 ', '잘 만든 ', '솜씨 좋은 ', '가장 좋은 '], LV3 = ['', '작은 ', '넉넉한 ', '큰 ', '아주 큰 ', '가장 큰 '], ON = { axe: ['거친 돌', '도끼'], pick: ['거친 돌', '곡괭이'], spear: ['깎은 나무 ', '창'], bow: ['나무 ', '활'], sickle: ['거친 돌', '낫'] }, OP = ['', '', '구리 ', '은 ', '금 ', '흑요석 ', '운철 ', '별수정 '], toolName = (k, l) => l && ON[k] ? (l > 1 ? OP[l] : ON[k][0]) + ON[k][1] : l ? (k === 'bag' ? LV3 : ['saddle', 'cloth', 'shoe', 'shield', 'lamp', 'rod', 'neck'].includes(k) ? LV2 : lv)[l] + TOOL[k][0] : '없음';
 
 /* ── 지을 것 ──
