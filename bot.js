@@ -30,7 +30,7 @@ export function makeBot(G) {
   } });
   const tame = () => ({ n: 0, run() {
     if (this.n++ > 60 || G.S().pets.length > 9) return true; const l = G.S().pets.filter(p => !p.yard), p = l[0]; if (p && !G.bed()) { if (l.length > 2) return true; } else if (p) { set(`${ANIMAL[p.k].n}에게 마당을 보여 주는 중`); G.settle(p); wait = 2; return true; }
-    if (!need({ berry: 9 })) return false; let b = null, q = 30; if (!need({ fiber: 9 })) return false; for (const a of G.A) { const d = dist(a.x, a.y); if (!a.pet && a.d.tame === 'calm' && ['berry', 'fiber'].includes(a.d.food) && a.d.feed <= 9 && d < q && a.st !== 'mad' && !isBad(a)) { q = d; b = a; } } if (!b) { roam(); return false; } set(`${b.d.n} 길들이는 중`); last = b; G.go({ a: b, feed: 1, x: b.x, y: b.y, r: 1.4 }); return false;
+    if (!need({ berry: 9 })) return false; let b = null, q = 30; if (!need({ fiber: 9 })) return false; for (const a of G.A) { const d = dist(a.x, a.y); if (!a.pet && a.d.tame === 'calm' && ['berry', 'fiber'].includes(a.d.food) && a.d.feed <= 14 && d < q && a.st !== 'mad' && !isBad(a)) { q = d; b = a; } } if (!b) { roam(); return false; } set(`${b.d.n} 길들이는 중`); last = b; G.go({ a: b, feed: 1, x: b.x, y: b.y, r: 1.4 }); return false;
   } });
   const cook = () => ({ run() { const k = Object.keys(DISH).find(k => G.has(DISH[k][0])); if (!k) return true; set(`${MAT[k]} 만드는 중`); G.cook(k); wait = 1.5; return true; } });
 
