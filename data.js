@@ -47,6 +47,8 @@ export const DUR = { axe: [140, 190, 240, 300, 370, 450, 560], pick: [140, 190, 
 export const ticon = (k, l) => 'i_' + k + (ORET.includes(k) ? ['', '', '3', 's', 'g', '4', '5', 'x'][l] || '' : '');
 // 가방: 한 칸에 한 가지를 STK개까지. SLOT[가방 단계] = 칸 수
 export const STK = 50, SLOT = [16, 22, 29, 37, 46, 56]; /* 극한에 맞춰 줄임(예전 26~90). 필요 없는 것은 버리거나 창고에 */
+/* 무게(사용자가 가방에 무게 제한을 넣으라고 함): 재료 하나의 무게와 가방 단계마다 들 수 있는 무게. 큰 초식 동료가 따라오면 더 든다 */
+export const WT = { wood: 1, stone: 2, flint: 1, cu: 3, ag: 3, au: 4, obs: 3, iron: 4, sc: 2, fiber: .2, clay: 2, hide: .5, bone: 1, fossil: 2, berry: .1, meat: .5, fish: .5, roast: .4, stew: .5, grain: .1, root: .3, egg: .3, bread: .2, steam: .3, plate: .5 }, WMAX = [300, 420, 560, 720, 900, 1100];
 export const TMAX = 5, tMax = k => ORET.includes(k) ? 7 : TMAX, LV2 = ['', '거친 ', '튼튼한 ', '잘 만든 ', '솜씨 좋은 ', '가장 좋은 '], LV3 = ['', '작은 ', '넉넉한 ', '큰 ', '아주 큰 ', '가장 큰 '], ON = { axe: ['거친 돌', '도끼'], pick: ['거친 돌', '곡괭이'], spear: ['깎은 나무 ', '창'], bow: ['나무 ', '활'], sickle: ['거친 돌', '낫'] }, OP = ['', '', '구리 ', '은 ', '금 ', '흑요석 ', '운철 ', '별수정 '], toolName = (k, l) => l && ON[k] ? (l > 1 ? OP[l] : ON[k][0]) + ON[k][1] : l ? (k === 'bag' ? LV3 : ['saddle', 'cloth', 'shoe', 'shield', 'lamp', 'rod', 'neck'].includes(k) ? LV2 : lv)[l] + TOOL[k][0] : '없음';
 
 /* ── 지을 것 ──
@@ -285,7 +287,7 @@ ANIMAL.brachio[1].wild = 1; /* 브라키오는 동료가 되지 않는다(사용
 // 사람이 탈 만한 크기는 모두 탄다(사용자가 정함). 나는 동물도. 사람보다 작은 것은 뺀다
 ANIMAL.ptera[1].ride = 26; ANIMAL.argen[1].ride = 20; ANIMAL.argen[1].sc = 1.4; delete ANIMAL.proto[1].ride;
 // 길들이는 먹이 수: 크고 힘세고 사나울수록 많이 든다(사용자가 종마다 다르게 하라고 함). 튼튼한 정도에 따라서도 달라진다
-for (const k in ANIMAL) { const a = ANIMAL[k][1]; if (!a.boss) a.feed = Math.max(3, Math.round((1.5 + a.hp / 20 + a.dmg * .3 + (a.mean ? 2 : 0)) * (a.rare ? 2.2 : 1.5))); /* 희귀 공룡은 더. 길들이기 어렵게(사용자가 정함): 1.5배 */ }
+for (const k in ANIMAL) { const a = ANIMAL[k][1]; if (!a.boss) a.feed = Math.max(3, Math.round((1.5 + a.hp / 20 + a.dmg * .3 + (a.mean ? 2 : 0)) * (a.rare ? 2.2 : 1.5) * (a.mean || a.sea || a.fly || a.rare ? 1 : a.hp >= 80 ? 1.35 : a.hp >= 45 ? 1.15 : 1))); /* 크고 튼튼한 초식은 먹이도 더 들고, 지쳤을 때만 길들일 수 있다(사용자가 길들이기 쉬운데 너무 좋다고 함) */ if (!a.boss && !a.mean && !a.sea && !a.fly && a.hp >= 80 && a.tame === 'calm' && k !== 'turtle' && k !== 'glypto') a.tame = 'tired'; /* 희귀 공룡은 더. 길들이기 어렵게(사용자가 정함): 1.5배 */ }
 for (const k in ANIMAL) ANIMAL[k] = { id: k, n: ANIMAL[k][0], ...ANIMAL[k][1] };
 { const M = { call: ['para', 'coryth', 'lambeo'], ram: ['sinoc', 'trike', 'styra', 'pachyr', 'penta', 'pachy', 'boar', 'elasmo', 'bison', 'entelo'], tail: ['stego', 'ankylo', 'kentro', 'euoplo', 'diplo'], crush: ['yuty', 'thyla', 'hyena', 'liopl', 'rex', 'tarbo', 'nanuq'], cut: ['cerato', 'concav', 'cryo', 'dimet', 'megala', 'raptor', 'giga', 'allo', 'mega', 'carno', 'dilo', 'theri'], fish: ['elasau', 'plesi', 'spino', 'bary', 'ptera', 'rham', 'croc', 'deinoc'], dig: ['proto', 'psitt', 'cbear', 'diproto', 'korea'], pick: ['niger', 'camara', 'chali', 'ouran', 'brachio', 'paracer', 'sloth', 'plateo', 'iguano', 'edmonto', 'amarga'], gnaw: ['beaver'], run: ['procop', 'galli', 'horse', 'megalo', 'macrau', 'moa'], warm: ['musk', 'deinoth', 'mammoth', 'rhino'], shell: ['turtle', 'glypto'], care: ['maia', 'ovi'], pack: ['troo', 'wolf', 'compy', 'sino'], leap: ['titano', 'sabre', 'terror'], find: ['argen'], egg: ['dodo'], aura: ['kosmo', 'bajada', 'micro', 'borea', 'carch', 'guan'] }; for (const s in M) for (const k of M[s]) ANIMAL[k].sk = s; }
 // 땅마다 사는 동물 [종류, 무게]
