@@ -23,7 +23,7 @@ export function landEvents(C) {
     7: ['눈사태', '눈이 무너져 내려요. 끊어진 틈으로 피하세요', 24, () => low(2.5), () => { if (!c.f && c.k.n !== 2 && c.t > 1.5 + (c.k.n || 0) * 11) { c.k.n = (c.k.n || 0) + 1; front({ dmg: 8, kind: 'snow', sp: 3.9, cold: 25 }); } if (c.k.n === 2 && !c.f && !c.dn) { c.dn = 1; for (let i = 0; i < 3; i++) spot('i_hide', { hide: 2, bone: 1 }); } }],
     8: ['화산탄', '불붙은 돌이 떨어져요. 빨간 자리에서 나오세요', 24, () => low(2), () => { if (c.t < 20 && every('a', .8)) strike({ kind: 'bomb', dmg: 11, r: 1.5, end: z => { if (rnd() < .22) spot('i_flint', { flint: 2, stone: 2 }, { at: [z.x, z.y] }); else if (rnd() < .08) spot('i_obs', { obs: 1 }, { at: [z.x, z.y] }); } }); }],
     9: ['열매 비', '익은 열매가 떨어져요. 썩기 전에 주우세요', 26, null, () => { if (c.t < 20 && every('a', 1.5)) spot('i_berry', { berry: 2 }, { life: 5, drop: 1 }); }],
-    10: ['낙석', '절벽에서 바위가 굴러 내려와요. 옆으로 피하세요', 24, () => low(2), () => { if (c.t < 19 && every('a', .9)) c.ro.push({ x: S().x + rnd() * 10 - 5, y: S().y - 9, vx: rnd() * 1.4 - .7, vy: 5.2, im: 'rock', r: .85, dmg: 9, sc: .7, spin: 1, t: 0 }); if (c.t > 20 && !c.dn) { c.dn = 1; spot('i_cu', { cu: 1 }); spot('i_stone', { stone: 4 }); spot('i_stone', { stone: 4 }); } }],
+    10: ['낙석', '절벽에서 바위가 굴러 내려와요. 옆으로 피하세요', 24, () => low(2), () => { if (c.t < 19 && every('a', .9)) c.ro.push({ x: S().x + rnd() * 10 - 5, y: S().y - 9, vx: rnd() * 1.4 - .7, vy: 5.2, im: 'rock', r: .85, dmg: 9, sc: .7, spin: 1, t: 0 }); if (c.t > 20 && !c.dn) { c.dn = 1; spot('i_rcu', { rcu: 1 }); spot('i_stone', { stone: 4 }); spot('i_stone', { stone: 4 }); } }],
     11: ['늪 가스', '독한 가스가 올라와요. 뿌연 자리를 피하세요', 34, null, () => { if (c.t < 28 && every('a', 2)) area(2, { kind: 'gas', life: 9, fx: () => { C.sting(3); c.slow = .8; } }, 1.5, 6); if (every('b', 9)) spot('i_clay', { clay: 3, fossil: rnd() < .3 ? 1 : 0 }); }],
     12: ['빛나는 포자', '버섯이 포자를 뿜어요. 빛 속에 있으면 몸이 나아요', 32, () => { for (let i = 0; i < 4; i++) area(1.9, { kind: 'spore', fx: () => C.heal(1.2 * c.dt) }, 1.5, 6); }],
     13: ['나비 떼', '나비 떼가 날아와요. 맹수도 순해지고 동료가 즐거워해요', 40, () => { c.calm = 1; for (const a of C.A) if (!a.pet && a.st === 'mad' && !a.d.boss) a.st = 'idle'; }, () => { if (every('a', 10)) C.love(); }],
@@ -39,7 +39,7 @@ export function landEvents(C) {
     23: ['둥지 소동', '알이 굴러 나왔어요. 주우면 어미가 화낼 수 있어요', 36, () => { for (let i = 0; i < 5; i++) spot('i_egg', { egg: 1 }, { trap: i % 2 ? 'maia' : '' }); }],
     24: ['벼락', '검은 기둥에 벼락이 쳐요. 빨간 자리에서 나오세요', 24, null, () => { if (c.t < 20 && every('a', .85)) strike({ kind: 'bolt', dmg: 12, r: 1.4, w: 1.1, end: z => { if (rnd() < .1) spot('i_obs', { obs: 1 }, { at: [z.x, z.y] }); } }); }],
     25: ['절벽 무너짐', '절벽이 무너져요. 돌이 멎으면 화석이 드러나요', 34, () => low(2.5), () => { if (c.t < 13 && every('a', .7)) strike({ kind: 'rock', dmg: 10, r: 1.4 }); if (c.t > 15 && !c.dn) { c.dn = 1; for (let i = 0; i < 4; i++) spot('i_fossil', { fossil: 1, stone: 2 }); } }],
-    26: ['흔들리는 천장', '천장에서 돌이 떨어져요. 빨간 자리에서 나오세요', 22, () => low(2), () => { if (c.t < 17 && every('a', 1)) strike({ kind: 'rock', dmg: 9, r: 1.3, end: z => { if (rnd() < .2) spot('i_cu', { cu: 1, stone: 2 }, { at: [z.x, z.y] }); } }); }],
+    26: ['흔들리는 천장', '천장에서 돌이 떨어져요. 빨간 자리에서 나오세요', 22, () => low(2), () => { if (c.t < 17 && every('a', 1)) strike({ kind: 'rock', dmg: 9, r: 1.3, end: z => { if (rnd() < .2) spot('i_rcu', { rcu: 1, stone: 2 }, { at: [z.x, z.y] }); } }); }],
   };
   function start(l) {
     const e = EV[l]; if (!e) return false; c = { l, e, t: 0, dt: 0, z: [], ar: [], sp: [], ro: [], k: {}, f: null, sw: null, slow: 1, wind: 0 };
@@ -49,7 +49,7 @@ export function landEvents(C) {
   const hit = (n, o) => { if (fly() || C.me.sleep) return; C.hurt(n); if (o?.cold) S().warm = Math.max(0, S().warm - o.cold); };
   function take(p) {
     if (p.fake) { C.burst(p.x, p.y - .4, '#ffffff', 10); C.float('신기루였어요', p.x, p.y - 1, '#ffffff'); return true; }
-    if (p.ring != null) { C.tone([523, 587, 659, 784, 880][p.ring], .7, .06, [523, 587, 659, 784, 880][p.ring], 'sine'); C.burst(p.x, p.y - .5, '#bfeaff', 10); if (--c.need) C.float(`${5 - c.need} / 5`, p.x, p.y - 1.2, '#bfeaff'); else { C.chime(); C.haul({ iron: 1, flint: 5, stone: 4 }, p.x, p.y - 1); } return true; }
+    if (p.ring != null) { C.tone([523, 587, 659, 784, 880][p.ring], .7, .06, [523, 587, 659, 784, 880][p.ring], 'sine'); C.burst(p.x, p.y - .5, '#bfeaff', 10); if (--c.need) C.float(`${5 - c.need} / 5`, p.x, p.y - 1.2, '#bfeaff'); else { C.chime(); C.haul({ riron: 1, flint: 5, stone: 4 }, p.x, p.y - 1); } return true; }
     const g = {}; for (const k in p.give) if (p.give[k]) g[k] = p.give[k]; if (!Object.keys(g).some(C.roomOf)) return false;
     C.haul(g, p.x, p.y - .8); C.burst(p.x, p.y - .3, p.kind === 'leaf' ? '#d9772c' : '#ffe9a0', 8); C.tone(660, .12, .05, 880, 'sine');
     if (p.trap) { const q = C.spotN(p.x + 3, p.y, 3, 1); if (q) { C.mk(p.trap, q[0], q[1], { st: 'mad', t: 14 }); say(p.trap === 'maia' ? '어미가 달려와요' : '낙엽 속에 맹수가 숨어 있었어요', 1); } } return true;

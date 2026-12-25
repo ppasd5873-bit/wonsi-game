@@ -1,6 +1,6 @@
 // 「AI가 하는 것 보기」의 두뇌: 사람과 똑같은 규칙으로 모으고, 만들고, 짓고, 꾸미고, 공룡을 길들인다.
 // 진짜 클로드가 조종하는 것이 아니라 정해 둔 생각 순서로 움직인다. 기록은 저장하지 않는다.
-import { ORE, BUILD, NAT, ANIMAL, MAT, TOOL, tMax, DISH, bareNo } from './data.js';
+import { RAW, isOre, ORE, BUILD, NAT, ANIMAL, MAT, TOOL, tMax, DISH, bareNo } from './data.js';
 
 export function makeBot(G) {
   const B = { txt: '둘러보는 중' }, R = n => Math.random() * n | 0, pickR = l => l[R(l.length)], inv = () => G.S().inv;
@@ -14,9 +14,10 @@ export function makeBot(G) {
     if (!b || s.hp < 27) return roam(); set(`${b.d.n} 사냥하는 중`); last = b; G.act({ a: b, x: b.x, y: b.y });
   }
   function gather(k) {
+    /* 원석은 바로 녹여 쓴다(작은 칸이라 화덕은 생략) */ if (RAW[k]) { const r = RAW[k]; if (inv()[r] > 0) { set(`${MAT[k]} 녹이는 중`); inv()[k] += inv()[r]; inv()[r] = 0; wait = 3; return; } k = r; }
     const s = G.S(), src = k === 'grain' ? ['grass'] : k === 'root' ? ['fern'] : Object.keys(NAT).filter(n => NAT[n][2][k] && !bareNo(n, s.tool)); if (k === 'egg' || !src.length || k === 'bone' && Math.random() < .5) return hunt(k === 'egg' ? 'meat' : k);
     let b = null, q = 1e9; for (let i = -17; i < 18; i++) for (let j = -17; j < 18; j++) { const x = Math.floor(s.x) + i, y = Math.floor(s.y) + j, n = G.W.nat(x, y); if (!n || !src.includes(n) || isBad(x + ',' + y)) continue; const d = Math.hypot(i, j) - Math.min(6, NAT[n][2][k] || 1); if (d < q) { q = d; b = { n, x, y }; } }
-    if (!b && ORE.includes(k)) { let c = null, q2 = 1e9; for (const p in s.or || {}) { const [x, y] = p.split(',').map(Number), n = G.W.nat(x, y), d = Math.hypot(x - s.x, y - s.y); if (src.includes(n) && d < q2 && !isBad(p)) { q2 = d; c = [x, y, p]; } } if (c && q2 > 3) { set(`${MAT[k]} 찾아가는 중`); last = c[2]; const v = Math.min(1, 12 / q2); return G.go({ x: s.x + (c[0] - s.x) * v, y: s.y + (c[1] + 1 - s.y) * v, r: 1.5 }); } return roam({ cu: 35, ag: 55, au: 88, obs: 125, iron: 180, sc: 280 }[k]); }
+    if (!b && isOre(k)) { let c = null, q2 = 1e9; for (const p in s.or || {}) { const [x, y] = p.split(',').map(Number), n = G.W.nat(x, y), d = Math.hypot(x - s.x, y - s.y); if (src.includes(n) && d < q2 && !isBad(p)) { q2 = d; c = [x, y, p]; } } if (c && q2 > 3) { set(`${MAT[k]} 찾아가는 중`); last = c[2]; const v = Math.min(1, 12 / q2); return G.go({ x: s.x + (c[0] - s.x) * v, y: s.y + (c[1] + 1 - s.y) * v, r: 1.5 }); } return roam({ rcu: 35, rag: 85, rau: 155, obs: 235, riron: 325, sc: 280 }[k]); }
     if (!b) return NAT[src[0]] && ['hide', 'meat', 'bone'].includes(k) ? hunt(k) : roam(); set(`${NAT[b.n][0]}에서 ${MAT[k]} 모으는 중`); last = b.x + ',' + b.y; G.act(b);
   }
   const need = c => { for (const k in c) if (inv()[k] < c[k]) { gather(k); return false; } return true; };

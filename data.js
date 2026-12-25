@@ -1,7 +1,7 @@
 // 「원시 맨땅」 숫자와 목록: 재료, 도구, 먹을 것, 지을 것, 땅의 종류, 동물, 할 일
 
 /* ── 재료 ── */
-export const MAT = { wood: '나무', stone: '돌', flint: '부싯돌', cu: '구리', ag: '은', au: '금', obs: '흑요석', iron: '운철', sc: '별수정', fiber: '풀줄기', clay: '진흙', hide: '가죽', bone: '뼈', fossil: '화석 조각', berry: '열매', meat: '생고기', fish: '물고기', roast: '구운 고기', stew: '고깃국', grain: '곡식', root: '뿌리채소', egg: '알', bread: '납작빵', steam: '알찜', plate: '한 상 차림' };
+export const MAT = { wood: '나무', stone: '돌', flint: '부싯돌', rcu: '구리 원석', rag: '은 원석', rau: '금 원석', riron: '운철 원석', cu: '구리', ag: '은', au: '금', obs: '흑요석', iron: '운철', sc: '별수정', fiber: '풀줄기', clay: '진흙', hide: '가죽', bone: '뼈', fossil: '화석 조각', berry: '열매', meat: '생고기', fish: '물고기', roast: '구운 고기', stew: '고깃국', grain: '곡식', root: '뿌리채소', egg: '알', bread: '납작빵', steam: '알찜', plate: '한 상 차림' };
 // 방 꾸밈: 문 달린 방에 어울리는 물건을 네 가지 놓으면 이름이 붙고, 거기서 자면 그날 힘이 난다. [이름, 힘 종류, 크기, 설명, 물건]
 export const THEME = [
   ['뼈 방', 'hit', .1, '때리는 힘이 10% 세져요', ['skull', 'tusk', 'ribs', 'throne', 'tuskb', 'ribch', 'horncoat', 'spshelf', 'vertab', 'chime']],
@@ -10,7 +10,7 @@ export const THEME = [
   ['부엌', 'food', .2, '20% 덜 배고파요', ['hearth', 'potfire', 'kiln', 'dry', 'pots', 'basket', 'herbs', 'feast', 'mill', 'slab', 'u_fdry', 'u_sack', 'u_bjar', 'u_rhang', 'u_smoke', 'u_pot']],
   ['꽃 방', 'heal', 1, '체력이 두 배 빨리 차요', ['potfl', 'vase', 'glow', 'arch', 'spring', 'pond', 'hammock', 'bench', 'lampS', 'u_tub', 'u_fbowl']],
   ['아기 공룡 방', 'run', .08, '걸음이 8% 빨라져요', ['eggcr', 'eggl', 'toytri', 'footrug', 'nest', 'cradle', 'statue', 'cush', 'dball', 'eggs', 'u_mobile', 'u_dolly']],
-  ['대장간', 'ore', .2, '광석을 20% 더 얻어요', ['anvil', 'cubowl', 'cutab', 'obsmir', 'obsrap', 'ilamp', 'agtab', 'agjar', 'autri', 'ausun', 'sclamp', 'scrok', 'kiln', 'brazier', 'u_bell', 'u_olamp', 'u_star', 'u_otab']],
+  ['대장간', 'ore', .2, '광석을 20% 더 얻어요', ['smelt', 'anvil', 'cubowl', 'cutab', 'obsmir', 'obsrap', 'ilamp', 'agtab', 'agjar', 'autri', 'ausun', 'sclamp', 'scrok', 'kiln', 'brazier', 'u_bell', 'u_olamp', 'u_star', 'u_otab']],
 ], THN = 4;
 export const costS = c => Object.entries(c).filter(q => q[1]).map(([k, n]) => MAT[k] + ' ' + n).join(', ') || '재료 없음';
 // 먹을 것: [배부름, 체력, 추위 내리기]
@@ -38,6 +38,8 @@ export const TOOL = {
   neck: ['이빨 목걸이', '공룡이 더 빨리 따라요', l => c({ bone: [4, 4], fiber: [4, 3] }, l)],
 };
 // 광석 진화 일곱 단계(사용자가 정함): 돌, 구리, 은, 금, 흑요석, 운철, 별수정. 도끼, 곡괭이, 창, 활, 낫만 일곱 단계이고 나머지 도구는 다섯 단계(tMax). ORP는 단계마다 실제 세기(예전 다섯 단계의 세기에 맞춤)
+/* 캔 광석(원석)은 화덕에서 녹여야 쓴다(사용자가 정함). 흑요석과 별수정은 녹이지 않는다. SMT = 하나 녹는 초, 땔감은 나무 1에 원석 둘 */
+export const RAW = { cu: 'rcu', ag: 'rag', au: 'rau', iron: 'riron' }, MELT = { rcu: 'cu', rag: 'ag', rau: 'au', riron: 'iron' }, SMT = { cu: 5, ag: 6, au: 8, iron: 12 }, isOre = k => ORE.includes(k) || k in MELT;
 export const ORE = ['', '', 'cu', 'ag', 'au', 'obs', 'iron', 'sc'], ORP = [0, 1, 2, 3, 3.6, 4.2, 5, 5.6], ORET = ['axe', 'pick', 'spear', 'bow', 'sickle'];
 for (const k of ORET) { const f = TOOL[k][2]; TOOL[k][2] = n => { /* n = 지금 단계, n + 1로 올리는 값 */ const o = f([0, 1, 2, 2, 3, 4, 4][n]); delete o.flint; if (n) { o[ORE[n + 1]] = [14, 16, 20, 28, 40, 44][n - 1]; } /* 앞 단계 광석도 조금 든다 */ if (n > 1) o[ORE[n]] = [5, 7, 9, 12, 14][n - 2]; return o; }; }
 const ALSO = { cloth: ['bone', 'flint'], bag: ['hide', 'cu'], shoe: ['fiber', 'clay'], shield: ['wood', 'ag'], lamp: ['wood', 'obs'], rod: ['wood', 'flint'], saddle: ['fiber', 'cu'], neck: ['bone', 'fossil'] };
@@ -48,7 +50,7 @@ export const ticon = (k, l) => 'i_' + k + (ORET.includes(k) ? ['', '', '3', 's',
 // 가방: 한 칸에 한 가지를 STK개까지. SLOT[가방 단계] = 칸 수
 export const STK = 50, SLOT = [16, 22, 29, 37, 46, 56]; /* 극한에 맞춰 줄임(예전 26~90). 필요 없는 것은 버리거나 창고에 */
 /* 무게(사용자가 가방에 무게 제한을 넣으라고 함): 재료 하나의 무게와 가방 단계마다 들 수 있는 무게. 큰 초식 동료가 따라오면 더 든다 */
-export const WT = { wood: 1, stone: 2, flint: 1, cu: 3, ag: 3, au: 4, obs: 3, iron: 4, sc: 2, fiber: .2, clay: 2, hide: .5, bone: 1, fossil: 2, berry: .1, meat: .5, fish: .5, roast: .4, stew: .5, grain: .1, root: .3, egg: .3, bread: .2, steam: .3, plate: .5 }, WMAX = [300, 420, 560, 720, 900, 1100];
+export const WT = { wood: 1, stone: 2, flint: 1, rcu: 3, rag: 3, rau: 4, riron: 4, cu: 2, ag: 2, au: 3, obs: 3, iron: 3, sc: 2, fiber: .2, clay: 2, hide: .5, bone: 1, fossil: 2, berry: .1, meat: .5, fish: .5, roast: .4, stew: .5, grain: .1, root: .3, egg: .3, bread: .2, steam: .3, plate: .5 }, WMAX = [300, 420, 560, 720, 900, 1100];
 export const TMAX = 5, tMax = k => ORET.includes(k) ? 7 : TMAX, LV2 = ['', '거친 ', '튼튼한 ', '잘 만든 ', '솜씨 좋은 ', '가장 좋은 '], LV3 = ['', '작은 ', '넉넉한 ', '큰 ', '아주 큰 ', '가장 큰 '], ON = { axe: ['거친 돌', '도끼'], pick: ['거친 돌', '곡괭이'], spear: ['깎은 나무 ', '창'], bow: ['나무 ', '활'], sickle: ['거친 돌', '낫'] }, OP = ['', '', '구리 ', '은 ', '금 ', '흑요석 ', '운철 ', '별수정 '], toolName = (k, l) => l && ON[k] ? (l > 1 ? OP[l] : ON[k][0]) + ON[k][1] : l ? (k === 'bag' ? LV3 : ['saddle', 'cloth', 'shoe', 'shield', 'lamp', 'rod', 'neck'].includes(k) ? LV2 : lv)[l] + TOOL[k][0] : '없음';
 
 /* ── 지을 것 ──
@@ -110,6 +112,7 @@ for (const [id, n, cat, need, w = 1, o] of [
   ['u_tub', '구리 욕조', 'camp', { cu: 8, wood: 3 }, 2], ['u_fbraz', '부싯돌 화로', 'camp', { flint: 5, clay: 4, wood: 2 }, 1, { tag: 'fire', light: 5.5 }], ['u_otab', '흑요석 탁자', 'camp', { wood: 5, obs: 5 }, 2],
   ['u_pot', '운철 가마솥', 'camp', { iron: 5, stone: 3, wood: 2 }, 1, { light: 4 }], ['u_dolly', '짚 공룡 인형', 'pen', { grain: 4, fiber: 4 }], ['u_fbowl', '물고기 통', 'deco', { clay: 5, fish: 3 }],
 ]) a(id, n, cat, need, id, w, 1, o);
+a('smelt', '화덕', 'camp', { stone: 12, clay: 8 }, 'smelt', 2, 1, { tag: 'smelt' }); // 광석을 녹이는 곳(사용자가 정함)
 a('gate', '길 돌', 'camp', { stone: 15, flint: 5, fiber: 5 }, 'gate', 1, 1, { light: 3.5 }); // 거처 사이를 바로 오가는 돌(사용자가 정함)
 /* 기념품: 그 땅의 사건(land.js)을 한 번 겪으면 놓을 수 있다. [이름, 이름표, 땅 번호, 재료, 폭, 더할 것]. 땅 번호 0은 사건 열 가지를 겪으면 */
 export const MEMO = {};
@@ -196,7 +199,7 @@ export const LAND = [
 /* ── 자연물: [이름, 몇 번에, 얻는 것, 쓰는 도구, 막힘, 다시 자라는 초] ── */
 // 일곱째 값은 알맞은 곡괭이 단계: 돌곡괭이로도 캐지만 모자란 만큼 오래 걸린다(slowM)
 export const NAT = {
-  n_cu: ['구리 바위', 9, { cu: 3, stone: 2 }, 'pick', .42, 700, 1], n_ag: ['은 바위', 11, { ag: 3, stone: 2 }, 'pick', .42, 740, 2], n_au: ['금 바위', 13, { au: 2, stone: 3 }, 'pick', .42, 770, 3], n_sc: ['별수정 바위', 28, { sc: 2, stone: 1 }, 'pick', .42, 1000, 6], n_obs: ['흑요석 바위', 16, { obs: 2, stone: 3 }, 'pick', .42, 800, 4], n_iron: ['운철 덩이', 24, { iron: 2, stone: 1 }, 'pick', .42, 900, 5],
+  n_cu: ['구리 바위', 9, { rcu: 3, stone: 2 }, 'pick', .42, 700, 1], n_ag: ['은 바위', 11, { rag: 3, stone: 2 }, 'pick', .42, 740, 2], n_au: ['금 바위', 13, { rau: 2, stone: 3 }, 'pick', .42, 770, 3], n_sc: ['별수정 바위', 28, { sc: 2, stone: 1 }, 'pick', .42, 1000, 6], n_obs: ['흑요석 바위', 16, { obs: 2, stone: 3 }, 'pick', .42, 800, 4], n_iron: ['운철 덩이', 24, { riron: 2, stone: 1 }, 'pick', .42, 900, 5],
   tree: ['나무', 9, { wood: 6 }, 'axe', .34, 300], pine: ['소나무', 9, { wood: 7 }, 'axe', .32, 300], palm: ['야자수', 8, { wood: 5, berry: 1 }, 'axe', .28, 300], jungle: ['큰 나무', 14, { wood: 12, fiber: 3 }, 'axe', .5, 420], dead: ['마른 나무', 5, { wood: 4 }, 'axe', .25, 300], cactus: ['선인장', 4, { fiber: 4, berry: 1 }, 'axe', .28, 240],
   bush: ['열매 덤불', 3, { berry: 4, fiber: 1 }, '', 0, 150], rock: ['바위', 9, { stone: 6, flint: 1 }, 'pick', .42, 360], flint: ['부싯돌', 4, { flint: 3 }, 'pick', .3, 240], amber: ['호박 바위', 10, { stone: 4, flint: 5 }, 'pick', .4, 600], clay: ['진흙더미', 4, { clay: 5 }, 'pick', .36, 200], bones: ['오래된 뼈', 4, { bone: 5 }, 'pick', .36, 500],
   maple: ['단풍나무', 9, { wood: 7, fiber: 1 }, 'axe', .34, 300], crystal: ['수정 무더기', 9, { stone: 5, flint: 5 }, 'pick', .4, 480], bamboo: ['대나무', 5, { wood: 5, fiber: 2 }, 'axe', .32, 200], bshoot: ['죽순', 1, { root: 1 }, '', 0, 240], bignest: ['커다란 공룡 둥지', 4, { egg: 2, wood: 3 }, '', .42, 900], basalt: ['검은 돌기둥', 10, { stone: 8 }, 'pick', .42, 420], obsid: ['검은 유리돌', 4, { obs: 2 }, 'pick', .28, 500, 4], ammon: ['암모나이트 바위', 8, { stone: 3, fossil: 1 }, 'pick', .4, 900], chalk: ['하얀 돌기둥', 9, { stone: 7 }, 'pick', .36, 420],
@@ -314,8 +317,8 @@ export const RUIN = [
   // 9번부터(2026-12-25)는 새로 찾는 유적에만 섞인다. 끝의 것은 그곳에 있는 동물 [종, 수, 길들이기 쉬움]
   ['맹수 소굴', [['ribs', -2, -2], ['skull', 2, 1], ['bfoot', -4, 2], ['skull', -1, 3], ['tusk', 3, -2]], { bone: 18, hide: 8, fossil: 1 }, ['hyena', 2]],
   ['버려진 공룡 마당', [['stable', -2, -3], ['trough', 3, 0], ['hayrack', -4, 1], ['dball', 1, 2], ['dsign', 4, 3]], { grain: 8, fiber: 10 }, ['proto', 1, 1]],
-  ['옛 토기 가마', [['kiln', -2, -2], ['pots', 1, 0], ['agjar', 3, -2], ['logs', -4, 1], ['slab', 1, 2], ['vase', -2, 3]], { clay: 14, cu: 6 }],
-  ['해 무늬 터', [['u_sun', 0, -3], ['menhir', -4, -2], ['menhir', 4, -2], ['menhir', -3, 3], ['menhir', 3, 3], ['lampS', 0, 1]], { flint: 14, ag: 4 }],
+  ['옛 토기 가마', [['kiln', -2, -2], ['pots', 1, 0], ['agjar', 3, -2], ['logs', -4, 1], ['slab', 1, 2], ['vase', -2, 3]], { clay: 14, rcu: 6 }],
+  ['해 무늬 터', [['u_sun', 0, -3], ['menhir', -4, -2], ['menhir', 4, -2], ['menhir', -3, 3], ['menhir', 3, 3], ['lampS', 0, 1]], { flint: 14, rag: 4 }],
   ['큰 공룡 둥지', [['s_nest', -1, -1], ['nest', 3, 1], ['eggs', -4, 1], ['eggl', 2, -3]], { egg: 4, fiber: 8 }, ['maia', 1]],
   ['고기잡이 터', [['s_boat', 0, 0], ['u_fdry', -4, -1], ['basket', 2, 2], ['u_fbowl', 3, -2], ['shells', -2, 2]], { fish: 8, wood: 10 }],
   ['화석 캐던 자리', [['f_ammo', -3, -2], ['f_rap', 0, -1], ['u_fstel', 3, -2], ['f_trilo', -1, 2], ['slab', 2, 2]], { fossil: 5, stone: 8 }],
@@ -336,13 +339,39 @@ export const GOAL = [
   ['곡식밭 만들기', '꾸미기 → 밭·풀', s => s.ct.b_fgrain || 0, 1], ['납작빵 굽기', '모닥불에서 구워요', s => s.ct.bread || 0, 1], ['동료에게 알 받기', '', s => s.ct.egg || 0, 0], ['공룡 마당 만들기', '꾸미기 → 공룡 마당', s => s.ct.yard || 0, 1], ['새끼 보기', '동료를 누르고 「짝 고르기」', s => s.ct.baby || 0, 1], ['우두머리 이기기', '꾸미기 → 공룡 마당 → 제단', s => Object.keys(s.bs || {}).length, 1], ['땅 열두 곳 가 보기', '', s => Object.keys(s.seen).length, 0], ['우두머리 다섯 이기기', '', s => Object.keys(s.bs || {}).length, 0],
   ['들판의 일 찾아가기', '지도의 하늘색 점', s => s.ct.ev || 0, 1], ['화석 6조각 모으기', '', s => s.ct.fossil || 0, 0], ['화석 전시하기', '꾸미기 → 장식', s => ['ammo', 'trilo', 'foot', 'fish', 'skull', 'rap', 'pter', 'tri'].filter(k => s.ct['b_f_' + k]).length, 1], ['동료가 바라는 것 놓아 주기', '', s => s.ct.fav || 0, 0], ['가장 먼 땅에 가 보기', '', s => [20, 21, 22, 23, 24, 25].filter(k => s.seen[k]).length, 0], ['공룡 가구 다섯 가지 놓기', '', s => ['ribch', 'eggl', 'footrug', 'horncoat', 'spshelf', 'vertab', 'ocher', 'eggcr', 'toytri'].filter(k => s.ct['b_' + k]).length, 0],
   ['이름 있는 방 만들기', '', s => s.ct.th || 0, 0], ['창고에 재료 넣기', '꾸미기 → 살림 → 궤짝', s => s.ct.box || 0, 1],
-  ['구리 캐기', '주황빛 바위를 캐요', s => s.ct.cu || 0, 1], ['흑요석 캐기', '', s => s.ct.obs || 0, 0], ['운철 도구 만들기', '아주 먼 곳의 쇠로 만들어요', s => ORET.filter(k => Math.max(s.tool[k], s.br?.[k] || 0) > 5).length, 1], ['광석 가구 세 가지 놓기', '', s => ['cubowl', 'cutab', 'anvil', 'obsmir', 'obsrap', 'ilamp', 'agtab', 'agjar', 'autri', 'ausun', 'sclamp', 'scrok'].filter(k => s.ct['b_' + k]).length, 0],
+  ['구리 캐기', '주황빛 바위를 캐요', s => (s.ct.rcu || 0) + (s.ct.cu || 0), 1], ['흑요석 캐기', '', s => s.ct.obs || 0, 0], ['운철 도구 만들기', '아주 먼 곳의 쇠로 만들어요', s => ORET.filter(k => Math.max(s.tool[k], s.br?.[k] || 0) > 5).length, 1], ['광석 가구 세 가지 놓기', '', s => ['cubowl', 'cutab', 'anvil', 'obsmir', 'obsrap', 'ilamp', 'agtab', 'agjar', 'autri', 'ausun', 'sclamp', 'scrok'].filter(k => s.ct['b_' + k]).length, 0],
   ['동굴 들어가기', '바위산에 뚫린 입구', s => s.ct.cave || 0, 1], ['이상현상 세 번 겪기', '', s => s.ct.odd || 0, 0], ['공룡 싸움 세 번 보기', '', s => s.ct.duel || 0, 0],
   ['지역 사건 겪기', '먼 땅에 잠시 머물러 보세요', s => Object.keys(s.le || {}).length, 1], ['기념품 세 가지 놓기', '', s => Object.keys(MEMO).filter(k => s.ct['b_' + k]).length, 0], ['길 돌로 오가기', '꾸미기 → 살림', s => s.ct.gate || 0, 1], ['손님 맞이하기', '침대 둘레를 꾸미고 자요', s => s.ct.guest || 0, 1], ['지역 사건 열다섯 가지 겪기', '', s => Object.keys(s.le || {}).length, 0], ['제작법 스무 가지 배우기', '「도구」에서 배워요', s => Object.keys(s.tk || {}).length, 20],
+  ['광석 녹이기', '꾸미기 → 살림 → 화덕에 원석과 나무', s => s.ct.smelt || 0, 1],
 ];
 
 LIVES[26] = [['cbear', 1.6], ['compy', 3], ['dilo', 1.6], ['raptor', 1], ['sabre', .7]]; LIVES[27] = []; // 동굴 속
 [[3, 'niger', 1.5], [3, 'procop', 1.5], [4, 'chali', 1.5], [4, 'troo', 1.5], [4, 'thyla', .8], [5, 'cerato', 1], [5, 'hyena', 1.5], [5, 'deinoth', 1], [6, 'dimet', 2], [6, 'ouran', 2.5], [6, 'megala', 1.2], [7, 'yuty', 1], [7, 'musk', 3], [7, 'hyena', 1.5], [8, 'dimet', 2], [9, 'titano', 1.2], [9, 'camara', 1], [10, 'concav', 2], [10, 'thyla', 1.5], [11, 'titano', 2], [11, 'niger', 2], [12, 'troo', 2], [12, 'chali', 2.5], [13, 'sinoc', 2], [13, 'deinoth', 1.2], [14, 'camara', 2.5], [14, 'cerato', 2], [15, 'sinoc', 2.5], [15, 'concav', 1.2], [16, 'ouran', 3], [16, 'megala', 2], [17, 'cryo', 2.5], [17, 'yuty', 1.5], [17, 'musk', 4], [18, 'dimet', 2], [18, 'cerato', 1.5], [19, 'titano', 2], [19, 'ouran', 2], [20, 'cryo', 1.5], [20, 'chali', 2.5], [21, 'sinoc', 3], [21, 'yuty', 1], [22, 'procop', 3], [22, 'thyla', 1.5], [23, 'camara', 2], [23, 'troo', 2], [24, 'concav', 2], [24, 'megala', 2], [25, 'deinoth', 2.5], [25, 'hyena', 2], [25, 'niger', 2], [26, 'hyena', 1.6], [26, 'titano', .8]].forEach(([l, k, w]) => LIVES[l].push([k, w]));
+
+/* 지역마다 사는 동물이 다르다(2026-12-25 사용자가 정함): 한 종은 한 지역에만 산다. 위에 섞어 둔 것은 여기서 모두 갈아 끼운다. 새 동물은 이 표에만 넣는다 */
+export const HOME = {"0": "elasau 4 liopl 1", "1": "plesi 3 croc 2", "2": "turtle 4 compy 4 bary 1", "3": "trike 3 para 3 dodo 4 raptor 2", "4": "stego 3 boar 4 beaver 2 thyla 1.5", "5": "galli 4 pachy 3 bison 3 entelo 1.6", "6": "proto 4 ouran 3 concav 1.6", "7": "mammoth 3 rhino 2 musk 4 sabre 2", "8": "ankylo 4 kentro 4 rex 2", "9": "brachio 2 psitt 4 chali 3 titano 1.6", "10": "styra 4 penta 4 argen 2 giga 1.6", "11": "iguano 4 rham 3 spino 1.6", "12": "theri 3 ovi 4 dilo 2.4", "13": "horse 4 procop 3 macrau 3 terror 1.8", "14": "diplo 3 plateo 4 allo 2", "15": "coryth 4 deinoth 2 moa 4 carno 1.8", "16": "paracer 3 diproto 4 dimet 2", "17": "pachyr 5 nanuq 2", "18": "euoplo 4 niger 3 megala 2", "19": "deinoc 4 sinoc 3 mega 2", "20": "lambeo 4 megalo 4 cbear 2 wolf 2.4", "21": "elasmo 3 glypto 4 yuty 1.8", "22": "korea 5 sino 5 cerato 2", "23": "maia 5 edmonto 4 troo 3", "24": "camara 3 ptera 4 cryo 2.2", "25": "amarga 4 sloth 3 tarbo 1.8", "26": "hyena 3"};
+for (const l in HOME) { const q = HOME[l].split(' '); LIVES[l] = []; for (let i = 0; i < q.length; i += 2) LIVES[l].push([q[i], +q[i + 1]]); }
+
+/* 패시브(2026-12-25 사용자가 정함): 종마다 저절로 나오는 것 하나. [종류, 값, 이름]. 야생과 동료가 똑같이 쓴다(우두머리는 없다). 새 동물을 넣으면 여기에도 넣는다 */
+export const PASV = {
+  trike: ['first', 40, '뿔 세우기'], para: ['haste', 15, '긴 다리'], dodo: ['dodge', 20, '엉뚱한 걸음'], raptor: ['lunge', 0, '달려들기'], stego: ['thorn', 25, '등판 가시'], boar: ['rage', 30, '성난 돌진'],
+  beaver: ['bleed', 3, '갉는 앞니'], thyla: ['lunge', 0, '나무 위 덮치기'], galli: ['dodge', 25, '번개 발'], pachy: ['stun', 25, '박치기'], bison: ['knock', 1, '들이받아 밀기'], entelo: ['crit', 20, '부수는 턱'],
+  proto: ['herd', 10, '함께 버티기'], ouran: ['regen', 5, '등의 돛'], concav: ['rage', 25, '사막의 끈기'], mammoth: ['knock', 2, '엄니 휘두르기'], rhino: ['first', 50, '외뿔 돌격'], musk: ['herd', 12, '둥글게 모이기'],
+  sabre: ['lunge', 0, '그늘 덮치기'], ankylo: ['armor', 18, '갑옷 등'], kentro: ['thorn', 30, '어깨 가시'], rex: ['fear', 25, '큰 포효'], brachio: ['slow', 30, '땅 울리는 발'], psitt: ['dodge', 18, '꼬리 깃 흔들기'],
+  chali: ['bleed', 4, '긴 발톱'], titano: ['slow', 45, '몸통 조이기'], styra: ['thorn', 20, '뿔 목도리'], penta: ['armor', 14, '다섯 뿔 방패'], argen: ['exec', 30, '지친 먹이 노리기'], giga: ['bleed', 5, '살을 베는 이빨'],
+  iguano: ['stun', 20, '엄지 가시'], rham: ['dodge', 25, '가벼운 날개'], spino: ['water', 30, '물가의 사냥꾼'], theri: ['bleed', 6, '낫 발톱'], ovi: ['haste', 20, '재빠른 부리'], dilo: ['lunge', 0, '볏 세워 덮치기'],
+  horse: ['haste', 18, '들판 질주'], procop: ['knock', 1, '두 발 차기'], macrau: ['dodge', 15, '급히 방향 틀기'], terror: ['crit', 22, '내리찍는 부리'], diplo: ['slow', 35, '채찍 꼬리'], plateo: ['regen', 4, '느긋한 소화'],
+  allo: ['exec', 35, '도끼처럼 찍기'], coryth: ['herd', 8, '볏 신호'], deinoth: ['knock', 2, '굽은 엄니'], moa: ['first', 35, '큰 발차기'], carno: ['haste', 22, '뿔 달린 질주'], paracer: ['armor', 12, '두꺼운 살갗'],
+  diproto: ['regen', 6, '느린 회복'], dimet: ['night', 20, '돛에 모은 열'], pachyr: ['rage', 25, '뭉툭한 코뿔'], nanuq: ['night', 25, '긴 밤의 사냥'], euoplo: ['stun', 22, '꼬리 곤봉'], niger: ['heal', 15, '쉼 없는 이빨'],
+  megala: ['bleed', 5, '썩은 침'], deinoc: ['water', 25, '늪의 큰 손'], sinoc: ['first', 30, '앞으로 굽은 뿔'], mega: ['crit', 18, '오래된 사냥꾼'], lambeo: ['haste', 12, '볏 메아리'], megalo: ['knock', 2, '거대한 뿔'],
+  cbear: ['rage', 35, '상처 입은 곰'], wolf: ['exec', 25, '무리의 추격'], elasmo: ['first', 55, '긴 뿔 돌진'], glypto: ['armor', 22, '둥근 등딱지'], yuty: ['night', 22, '눈빛 깃털'], korea: ['water', 20, '헤엄치는 꼬리'],
+  sino: ['lunge', 0, '풀숲 덮치기'], cerato: ['crit', 20, '칼날 이빨'], maia: ['herd', 10, '새끼 지키기'], edmonto: ['regen', 4, '질긴 살갗'], troo: ['lunge', 0, '밤눈 덮치기'], camara: ['armor', 12, '튼튼한 뼈'],
+  ptera: ['dodge', 20, '바람 타기'], cryo: ['fear', 18, '화려한 볏'], amarga: ['thorn', 22, '목의 가시'], sloth: ['slow', 30, '무거운 앞발'], tarbo: ['crit', 22, '조이는 턱'], hyena: ['heal', 20, '뼈까지 먹기'],
+  turtle: ['armor', 25, '이끼 등딱지'], compy: ['lunge', 0, '우르르 덤비기'], bary: ['water', 28, '물속 갈고리'], croc: ['exec', 30, '물고 돌기'], plesi: ['haste', 15, '물속 비행'], elasau: ['first', 35, '긴 목 찌르기'],
+  liopl: ['crit', 25, '바다의 턱'], kosmo: ['thorn', 28, '열다섯 뿔'], bajada: ['thorn', 35, '앞으로 뻗은 가시'], micro: ['lunge', 0, '네 날개 활강'], borea: ['armor', 24, '붉은 갑옷'], carch: ['bleed', 6, '톱니 이빨'],
+  guan: ['lunge', 0, '볏 달린 습격']
+};
+export const PASD = { lunge: () => '멀찍이서 몸을 날려 덮쳐요', first: v => `처음 때리는 힘이 ${v}% 세요`, haste: v => `싸울 때 ${v}% 빨라요`, dodge: v => `맞을 때 ${v}%로 피해요`, thorn: v => `맞은 힘의 ${v}%를 되돌려줘요`, rage: v => `체력이 절반 아래면 ${v}% 세져요`, bleed: v => `때리면 ${v}초 동안 피를 흘려요`, stun: v => `때리면 ${v}%로 잠깐 멈추게 해요`, knock: () => '때리면 뒤로 밀쳐요', crit: v => `때리면 ${v}%로 1.6배 아파요`, herd: v => `같은 종이 곁에 있으면 ${v}% 덜 다쳐요`, regen: v => `싸우는 동안에도 1분에 체력 ${v * 5}%씩 나아요`, armor: v => `${v}% 덜 다쳐요`, fear: v => `때리면 ${v}%로 작은 적이 겁먹어요`, slow: v => `때리면 2초 동안 ${v}% 느려지게 해요`, exec: v => `절반 넘게 다친 상대를 ${v}% 세게 때려요`, water: v => `물가에서 ${v}% 세져요`, night: v => `밤에 ${v}% 세져요`, heal: v => `때린 힘의 ${v}%만큼 나아요` };
 
 /* 들판에서 줍는 알(2026-12-25 사용자): 무슨 공룡인지는 안 적고 등급만 보인다. 품는 날은 등급마다 다르고 모닥불이 가까우면 하루 빠르다 */
 export const NEST = ['nest', 'eggs', 's_nest'], EGGMAX = 8, eggD = (g, hot) => Math.max(1, g + 1 - (hot ? 1 : 0));

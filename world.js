@@ -16,10 +16,43 @@ const fbm = (x, y, s) => ((vn(x, y, s) * .55 + vn(x * 2.1 + 9, y * 2.1, s + 7) *
 // 동굴: 유적 칸(i, j)마다 64x64칸짜리 방 하나. 세로 CY부터라 바깥 땅과 만나지 않는다
 export const CY = 40000, IN = y => y > 20000, cvAt = (i, j) => [i * 64 + 32, CY + j * 64 + 32];
 function cave(x, y) { const i = Math.floor(x / 64), j = Math.floor((y - CY) / 64), u = x - i * 64 - 32, v = y - CY - j * 64 - 32; if (Math.abs(u) > 29 || Math.abs(v) > 25) return 27; if (v < -7) { if (v > -20 && Math.abs(u + Math.sin(v * .7) * .8) < 2.4) return 26; } const f = (u / 27) ** 2 + (v / 19) ** 2 + (fbm(x / 8, y / 8, 61) - .5) * 1.25; if ((f > .72 || v < -15) && (u / 13) ** 2 + ((v + 1) / 9) ** 2 > 1) return 27; return fbm(x / 10 + 30, y / 10, 63) > .8 ? 1 : 26; }
-export function gen(x, y) { if (y > 20000) return cave(x, y); const r = gen2(x, y); if (r < 2 || x * x + y * y < 193600) return r; const q = fbm(x / 85 + 20, y / 85, 51), w = fbm(x / 85, y / 85 + 50, 53); if (r === 2) return w > .42 ? 24 : r; if (r === 7 || r === 17) return q > .62 ? 21 : r; return q < .34 ? 20 : q > .66 ? 22 : w < .34 ? 23 : w > .66 ? 25 : w > .59 ? 24 : Math.abs(q - w) < .04 ? 21 : r; }
-function gen2(x, y) { const r = gen1(x, y); if (r < 2 || x * x + y * y < 115600) return r; const q = fbm(x / 80 + 10, y / 80, 41), w = fbm(x / 80, y / 80 + 30, 43); if (r === 7) return q < .52 ? 17 : r; if (r === 2) return w > .55 ? 19 : r; return q < .34 ? 14 : q > .66 ? 15 : w < .33 ? 16 : w > .67 ? 18 : Math.abs(q - w) < .035 ? 19 : r; }
-function gen1(x, y) { const r = gen0(x, y); if (r < 3 || x * x + y * y < 28900) return r; const q = fbm(x / 70 + 40, y / 70, 31), w = fbm(x / 95, y / 95 + 60, 37); return q < .3 && r !== 7 ? 11 : q > .7 ? 10 : w > .7 && r !== 7 ? 12 : w < .28 ? 13 : r; }
-function gen0(x, y) {
+/* 지역(2026-12-25 사용자: 지역마다 개성과 사는 공룡이 다르게): 170칸 밖은 150칸짜리 큰 조각 하나가 한 지역이다. 가까운 곳부터 4종, 먼 땅 6종, 더 먼 땅 6종. 이웃한 조각은 늘 다른 지역이고 물은 예전 자리 그대로 */
+const RC = 150, RZ = [[10, 12, 6, 13, 11, 8, 7, 9, 5], [14, 17, 15, 18, 16, 19], [20, 24, 21, 25, 22, 14, 23, 17, 15, 18, 16, 19]], sites = new Map();
+function site(i, j) { const k = i + ',' + j + ',' + SD; let s = sites.get(k); if (!s) { if (sites.size > 3000) sites.clear(); const x = (i + .5 + (h2(i, j, 71) - .5) * .5) * RC, y = (j + .5 + (h2(i, j, 72) - .5) * .5) * RC, d = Math.hypot(x, y), l = RZ[d < 380 ? 0 : d < 560 ? 1 : 2], n = l.length; sites.set(k, s = { x, y, l: l[(((i * 2 + j * 5 + (h2(0, 0, 73) * n | 0)) % n) + n) % n] }); } return s; }
+function region(x, y) { const u = x + (fbm(x / 34, y / 34, 81) - .5) * 34, v = y + (fbm(x / 34, y / 34, 83) - .5) * 34, a = Math.floor(u / RC), b = Math.floor(v / RC); let m = 1e9, r = 3; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const s = site(a + i, b + j), d = (s.x - u) ** 2 + (s.y - v) ** 2; if (d < m) { m = d; r = s.l; } } return r; }
+export const isFar = (x, y) => x * x + y * y >= 28900;
+export function gen(x, y) {
+  if (y > 20000) return cave(x, y); const r = gen0(x, y); if (r < 2 || !isFar(x, y)) return r; const t = region(x, y); if (r === 2) return [7, 8, 10, 16, 17, 18, 21, 24, 25].includes(t) ? t : 2;
+  /* 지역마다 다른 물: 늪은 웅덩이투성이, 물뿌리 숲은 물길, 얼음 벌판은 넓은 못, 온천은 작은 샘, 사막은 드문 오아시스 */
+  if (t === 11) return fbm(x / 9, y / 9, 85) > .7 ? 1 : t; if (t === 19) return Math.abs(fbm(x / 17, y / 17, 85) - .5) < .055 ? 1 : t; if (t === 17) return fbm(x / 24, y / 24, 85) > .78 ? 1 : t; if (t === 6) return fbm(x / 26, y / 26, 85) > .92 ? 1 : t; if (t === 18) { const [d] = ring(x, y, 17); return d < 1.7 ? 1 : t; } return t;
+}
+/* 고리 무늬: n칸짜리 바둑판마다 가운데 하나. [가운데까지 거리, 그 칸의 난수] */
+function ring(x, y, n) { const i = Math.floor(x / n), j = Math.floor(y / n); return [Math.hypot(x - (i + .5 + (h2(i, j, 87) - .5) * .4) * n, y - (j + .5 + (h2(i, j, 88) - .5) * .4) * n), h2(i, j, 89)]; }
+/* 지역마다 다른 생김새: 자라는 것이 놓이는 모양. 없으면 LAND의 확률대로 흩어진다 */
+const G0 = [], SHAPE = {
+  5: (x, y) => fbm(x / 13, y / 13, 91) > .56 ? [['grass', .42], ['twig', .01]] : 0,                                          // 키 큰 풀밭과 맨땅
+  6: (x, y) => { const v = fbm(x / 26, y / 26, 85); return v > .84 ? [['palm', .22], ['grass', .2], ['bush', .06]] : [['cactus', .02], ['rock', .008], ['flint', .008], ['bones', .012], ['amber', .002]]; }, // 텅 빈 모래와 오아시스
+  7: (x, y) => fbm(x / 12, y / 12, 91) > .6 ? [['pine', .26], ['twig', .02]] : [['rock', .015], ['flint', .012], ['bones', .008], ['dead', .006]], // 소나무 무리와 빈 눈밭
+  8: (x, y) => { const [d] = ring(x, y, 24); return d > 5 && d < 6.6 ? [['rock', .5], ['flint', .16]] : d < 5 ? [['flint', .1], ['amber', .05]] : [['dead', .03], ['bones', .008], ['flint', .012]]; }, // 둥근 분화구
+  9: (x, y) => Math.abs(fbm(x / 20, y / 20, 91) - .5) < .05 ? [['fern', .1]] : [['jungle', .14], ['palm', .05], ['fern', .2], ['bush', .03], ['mush', .02], ['clay', .006]], // 빽빽한 숲과 좁은 길
+  10: (x, y) => Math.abs(fbm(x / 26, y / 26, 91) - .5) < .035 ? [['rock', .62]] : [['amber', .008], ['clay', .012], ['dead', .008], ['cactus', .008], ['flint', .012], ['bones', .008]], // 구불구불한 바위 벽
+  11: (x, y) => fbm(x / 9, y / 9, 85) > .6 ? [['reed', .45], ['clay', .03]] : [['dead', .07], ['fern', .06], ['mush', .03], ['bones', .006]], // 웅덩이와 부들
+  12: (x, y) => { const [d] = ring(x, y, 13); return d > 3.2 && d < 4.4 ? [['mush', .85]] : d < 3.2 ? G0 : [['jungle', .035], ['fern', .06], ['mush', .03], ['amber', .004]]; }, // 버섯 고리
+  13: (x, y) => { const v = Math.sin((x * .5 + y + (fbm(x / 20, y / 20, 91) - .5) * 14) * .7); return v > .35 ? [['flower', .8]] : v < -.6 ? [['grass', .12], ['bush', .03]] : G0; }, // 줄지어 핀 꽃밭
+  14: (x, y) => fbm(x / 16, y / 16, 91) > .42 ? [['redwood', .13], ['fern', .22], ['horset', .04], ['twig', .03]] : [['fern', .05], ['horset', .04], ['rock', .01]], // 거인나무와 빈터
+  15: (x, y) => x % 5 === 0 && y % 5 === 0 ? [['ginkgo', .85]] : [['grass', .03], ['bluebush', .015], ['twig', .012], ['flint', .004]], // 줄 맞춰 선 은행나무
+  16: (x, y) => Math.abs(fbm(x / 15, y / 15, 91) - .5) < .025 ? [['salt', .5]] : [['bones', .008], ['stone', .006]],               // 갈라진 금을 따라 솟은 소금
+  17: (x, y) => { const v = fbm(x / 24, y / 24, 85); return v > .68 ? [['ice', .36]] : [['ice', .012], ['bones', .01], ['drift', .005], ['flint', .01], ['rock', .006]]; }, // 언 못을 두른 얼음 기둥
+  18: (x, y) => { const [d] = ring(x, y, 17); return d < 3 ? G0 : d < 4.2 ? [['vent', .4], ['clay', .2]] : [['horset', .07], ['bluebush', .025], ['rock', .012], ['amber', .005]]; }, // 샘과 둘레의 유황 구멍
+  19: (x, y) => Math.abs(fbm(x / 17, y / 17, 85) - .5) < .13 ? [['mangrove', .24], ['reed', .22]] : [['drift', .03], ['fern', .06], ['clay', .02], ['mangrove', .03]], // 물길을 따라 선 나무
+  20: (x, y) => fbm(x / 11, y / 11, 91) > .5 ? [['maple', .24], ['mush', .06], ['twig', .05]] : [['bush', .03], ['grass', .05], ['rock', .006]], // 단풍 무리
+  21: (x, y) => { const [d] = ring(x, y, 15); return d < 3.4 ? [['crystal', .55 - d * .1]] : [['stone', .015], ['flint', .015], ['amber', .004]]; }, // 뭉쳐 솟은 수정
+  22: (x, y) => Math.abs(fbm(x / 18, y / 18, 91) - .5) < .055 ? [['bshoot', .05]] : [['bamboo', .19], ['bshoot', .05], ['fern', .05]], // 대숲과 오솔길
+  23: (x, y) => { const [d] = ring(x, y, 15); return d < .8 ? [['bignest', .9]] : d < 2.2 ? G0 : d < 3.6 ? [['twig', .4], ['bones', .12]] : [['grass', .06], ['horset', .03], ['bush', .015]]; }, // 둥지마다 두른 가지
+  24: (x, y) => ((x + y * 2) % 9 + 9) % 9 < 2 ? [['basalt', .5]] : [['obsid', .02], ['stone', .012], ['flint', .01]],               // 비스듬히 늘어선 돌기둥
+  25: (x, y) => ((y + Math.round(Math.sin(x / 9) * 3)) % 9 + 9) % 9 < 1 ? [['chalk', .6]] : [['ammon', .022], ['bones', .02], ['stone', .01], ['bluebush', .01]], // 층층이 놓인 하얀 돌
+}, STRUCT = { 8: 1, 10: 1, 21: 1, 24: 1 };
+export function gen0(x, y) {
   const d = Math.hypot(x, y), k = sm(Math.max(0, Math.min(1, 1 - (d - 12) / 26))), px = (x - (SD ? Math.round(Math.cos(SD) * 12) : 10)) / 4.6, py = (y + (SD ? Math.round(Math.sin(SD) * 11) : 7)) / 3.2, pond = px * px + py * py;
   if (pond < .5) return 0; if (pond < 1) return 1; if (pond < 1.5) return 2;
   let e = fbm(x / 40, y / 40, 1), t = fbm(x / 105, y / 105, 2), m = fbm(x / 62, y / 62, 3); e += (.55 - e) * k; t += (.5 - t) * k; m += (.45 - m) * k;
@@ -39,7 +72,7 @@ export function makeWorld(getS) {
     for (let i = cv ? Math.max(0, t) : t; i >= 0; i--) { s += OP[i] * (i === t ? 1.7 : i === t - 1 ? 1 : .45) * (cv ? 2.8 : 1); if (q < s) return 'n_' + OID[i]; } return k; }
   function nat(x, y) {
     const m = M()[K(x, y)]; if (m && (m.f || m.w || m.o || m.p || m.g != null || m.n && m.n > getS().sec)) return ''; if (x * x + y * y < 10 || y > 20000 && ((y - CY) % 64 + 64) % 64 < 27) return ''; /* 동굴 들머리는 비워 둔다 */ const r = h2(x, y, 11); let s = 0;
-    for (const [k, p] of LAND[base(x, y)][2]) { s += p; if (r < s) { if (NAT[k][4] > .3 && k !== 'bush' && nearBig(x, y)) return ''; return ore(k, x, y); } } return '';
+    const t = base(x, y), far = isFar(x, y) && y < 20000, sh = far && SHAPE[t]?.(x, y); for (const [k, p] of sh || LAND[t][2]) { s += p; if (r < s) { if (NAT[k][4] > .3 && k !== 'bush' && nearBig(x, y)) return ''; /* 벽처럼 늘어선 바위에서 광석이 쏟아지지 않게 */ return sh && STRUCT[t] && h2(x, y, 98) > .3 ? k : ore(k, x, y); } } return '';
   }
   const nearBig = (x, y) => { for (const [i, j] of [[-1, 0], [0, -1], [-1, -1], [1, -1]]) { const m = M()[K(x + i, y + j)]; if (m && (m.w || m.o)) return true; } return false; };
 
@@ -53,7 +86,7 @@ export function makeWorld(getS) {
     for (let j = 0; j < W; j++) { if (!(j & 15)) yield; for (let i = 0; i < W; i++) { const gx = X0 + i - P, gy = Y0 + j - P, q = (gy & 127) * NZ + (gx & 127), r = ((gy + 61) & 127) * NZ + ((gx + 37) & 127), tx = Math.floor((gx + (nz[q] - .5) * 17) / H) - cx * CH + 2, tz = Math.floor((gy + (nz[r] - .5) * 17) / H) - cy * CH + 2; ty[j * W + i] = loc[Math.max(0, Math.min(w4 - 1, tz)) * w4 + Math.max(0, Math.min(w4 - 1, tx))]; } }
     const g = tmp.getContext('2d'), im = g.createImageData(N, N), d = im.data;
     for (let j = 0; j < N; j++) { if (!(j & 15)) yield; for (let i = 0; i < N; i++) {
-      const a = (j + P) * W + i + P, t = ty[a], gx = X0 + i, gy = Y0 + j, n = nz[((gy * 3) & 127) * NZ + ((gx * 3) & 127)], r = rnz[(gy & 127) * NZ + (gx & 127)], big = nz[(gy >> 1 & 127) * NZ + (gx >> 1 & 127)]; let s = big * .75 + n * .35 + (r - .5) * .16, c = COL[t][s < .42 ? 0 : s < .55 ? 1 : s < .7 ? 2 : 3], f = 1, o = (j * N + i) * 4;
+      const a = (j + P) * W + i + P, t = ty[a], gx = X0 + i, gy = Y0 + j, n = nz[((gy * 3) & 127) * NZ + ((gx * 3) & 127)], r = rnz[(gy & 127) * NZ + (gx & 127)], big = nz[(gy >> 1 & 127) * NZ + (gx >> 1 & 127)]; let s = big * .75 + n * .35 + (r - .5) * .16; /* 지역마다 다른 땅 결 */ switch (t) { case 6: s += .13 * Math.sin((gy + 7 * Math.sin(gx / 19)) / 3.2); break; case 10: s += .15 * Math.sin(gy / 5 + big * 9); break; case 16: case 17: if (Math.abs(big - .5) < .013 || Math.abs(n - .5) < .012) s = .2; break; case 18: s += .13 * Math.sin(big * 46); break; case 21: s += ((gx + gy >> 4) + (gx - gy >> 4) & 1) * .16 - .08; break; case 24: s += ((gx >> 3) + (gy >> 3) & 1) * .2 - .1; break; case 25: s += .14 * Math.sin(gy / 4 + big * 6); break; case 5: s += .08 * Math.sin((gx - gy) / 6 + big * 8); break; case 13: s += .1 * Math.sin((gx * .5 + gy) / 14 + big * 5); break; } let c = COL[t][s < .42 ? 0 : s < .55 ? 1 : s < .7 ? 2 : 3], f = 1, o = (j * N + i) * 4;
       const up = ty[a - W], u2 = ty[a - W * 2], u3 = ty[a - W * 3], dn = ty[a + W], l = ty[a - 1], q = ty[a + 1];
       if (t < 2 && (up > 1 || u2 > 1 || u3 > 1)) { c = up > 1 ? [92, 66, 38] : u2 > 1 ? [122, 90, 52] : [96, 72, 48]; if (up === 7 || u2 === 7 || up === 17) c = up === 7 ? [150, 172, 196] : [176, 198, 218]; } else if (t < 2 && (dn > 1 || l > 1 || q > 1)) c = [206, 236, 240]; else if (t === 0 && (up === 1 || dn === 1 || l === 1 || q === 1)) f = 1.12;
       else if (t > 1) { const p = PR[t]; if (dn > 1 && PR[dn] < p) f = .74; else if (l > 1 && PR[l] < p || q > 1 && PR[q] < p) f = .86; else if (up > 1 && PR[up] < p) f = 1.1; }
