@@ -13,7 +13,7 @@ export const THEME = [
   ['대장간', 'ore', .2, '광석을 20% 더 얻어요', ['anvil', 'cubowl', 'cutab', 'obsmir', 'obsrap', 'ilamp', 'kiln', 'brazier', 'u_bell', 'u_olamp', 'u_star', 'u_otab']],
 ], THN = 4;
 export const costS = c => Object.entries(c).filter(q => q[1]).map(([k, n]) => MAT[k] + ' ' + n).join(', ') || '재료 없음';
-// 먹을 것: [배부름, 체력, 온기]
+// 먹을 것: [배부름, 체력, 추위 내리기]
 export const FOOD = { berry: [8, 1, 0], meat: [12, -6, 0], fish: [12, -4, 0], roast: [28, 8, 5], stew: [55, 35, 30], root: [12, 2, 0], egg: [10, 1, 0], bread: [40, 8, 5], steam: [50, 30, 15], plate: [100, 60, 40] };
 // 요리: [재료, 먹으면 5분 동안 나는 힘, 글]. 한 번에 하나만
 // 바로 먹는 요리: [이름, 재료, 배부름, 체력, 온기, 동료(체력 %, 친함), 5분 힘]
@@ -41,10 +41,10 @@ export const TOOL = {
 export const ORE = ['', '', 'cu', 'obs', 'iron'], ORET = ['axe', 'pick', 'spear', 'bow', 'sickle'];
 for (const k of ORET) { const f = TOOL[k][2]; TOOL[k][2] = l => { const o = f(l); delete o.flint; if (l === 1) o.flint = 4; if (l > 1) o[ORE[l]] = [14, 36, 50][l - 2]; /* 앞 단계 광석도 조금 든다 */ if (l > 2) o[ORE[l - 1]] = [10, 14][l - 3]; return o; }; }
 const ALSO = { cloth: ['bone', 'flint'], bag: ['hide', 'cu'], shoe: ['fiber', 'clay'], shield: ['wood', 'cu'], lamp: ['wood', 'obs'], rod: ['wood', 'flint'], saddle: ['fiber', 'cu'], neck: ['bone', 'fossil'] };
-for (const k in ALSO) { const f = TOOL[k][2], [less, more] = ALSO[k]; TOOL[k][2] = l => { const o = f(l), n = l > 1 ? more === 'obs' ? [0, 0, 2, 4, 6][l] : [0, 0, 3, 5, 8][l] : 0; if (n) { o[less] = Math.max(1, (o[less] || 0) - n * 2); o[more] = (o[more] || 0) + n; } return o; }; }
+for (const k in ALSO) { const f = TOOL[k][2], [less, more] = ALSO[k]; TOOL[k][2] = l => { const o = f(l), n = l > 1 ? more === 'obs' ? [0, 0, 2, 4, 6][l] : [0, 0, 3, 5, 8][l] : 0; if (n) { o[less] = Math.max(f(l - 1)[less] || 1, (o[less] || 0) - n * 2); /* 앞 단계보다 싸지지 않게 */ o[more] = (o[more] || 0) + n; } if (l > 1 && o.hide) o.hide = Math.max(TOOL[k][2](l - 1).hide || 0, Math.round(o.hide * .75)); /* 공룡이 세져서 가죽이 귀하다 */ return o; }; }
 export const ticon = (k, l) => 'i_' + k + (l > 2 && ORET.includes(k) ? l : '');
 // 가방: 한 칸에 한 가지를 STK개까지. SLOT[가방 단계] = 칸 수
-export const STK = 50, SLOT = [16, 26, 38, 52, 68, 90];
+export const STK = 50, SLOT = [16, 22, 29, 37, 46, 56]; /* 극한에 맞춰 줄임(예전 26~90). 필요 없는 것은 버리거나 창고에 */
 export const TMAX = 5, LV2 = ['', '거친 ', '튼튼한 ', '잘 만든 ', '솜씨 좋은 ', '가장 좋은 '], LV3 = ['', '작은 ', '넉넉한 ', '큰 ', '아주 큰 ', '가장 큰 '], ON = { axe: ['거친 돌', '도끼'], pick: ['거친 돌', '곡괭이'], spear: ['깎은 나무 ', '창'], bow: ['나무 ', '활'], sickle: ['거친 돌', '낫'] }, OP = ['', '', '부싯돌 ', '구리 ', '흑요석 ', '운철 '], toolName = (k, l) => l && ON[k] ? (l > 1 ? OP[l] : ON[k][0]) + ON[k][1] : l ? (k === 'bag' ? LV3 : ['saddle', 'cloth', 'shoe', 'shield', 'lamp', 'rod', 'neck'].includes(k) ? LV2 : lv)[l] + TOOL[k][0] : '없음';
 
 /* ── 지을 것 ──
@@ -123,14 +123,14 @@ export const BUILD = B;
    놓기만 하면 되는 것: put */
 export const FN = {
   gate: ['gate', 0, '다른 길 돌이 있는 곳으로 바로 가요. 거처마다 하나씩 놓으세요'],
-  s_shell: ['put', 0, '밤에 둘레를 밝혀요'], s_foot: ['buff', 'run', '무리를 떠올려요. 5분 동안 더 빨리 걸어요'], s_honey: ['food', 18, '꿀을 떠먹어요. 배부름 +18'], s_perch: ['warm', 30, '불을 쬐어요. 온기 +30'], s_sand: ['night', 0, '모래로 밤까지 남은 때를 재요'], s_snow: ['bond', 3, '눈놀이를 해요. 둘레 동료와 친해져요'],
-  s_lava: ['warm', 45, '뜨거운 돌을 쬐어요. 온기 +45'], s_vine: ['give', { berry: 5 }, '열매를 따요'], s_arch: ['buff', 'cut', '바위의 결을 읽어요. 5분 동안 더 빨리 캐요'], s_fog: ['sky', 0, '안개를 보고 날씨를 알려 줘요'], s_mush: ['hp', 20, '포자를 쐬어요. 체력 +20'], s_bfly: ['bond', 4, '나비와 놀아요. 둘레 동료와 친해져요'],
+  s_shell: ['put', 0, '밤에 둘레를 밝혀요'], s_foot: ['buff', 'run', '무리를 떠올려요. 5분 동안 더 빨리 걸어요'], s_honey: ['food', 18, '꿀을 떠먹어요. 배부름 +18'], s_perch: ['warm', 30, '불을 쬐어요. 추위 -30'], s_sand: ['night', 0, '모래로 밤까지 남은 때를 재요'], s_snow: ['bond', 3, '눈놀이를 해요. 둘레 동료와 친해져요'],
+  s_lava: ['warm', 45, '뜨거운 돌을 쬐어요. 추위 -45'], s_vine: ['give', { berry: 5 }, '열매를 따요'], s_arch: ['buff', 'cut', '바위의 결을 읽어요. 5분 동안 더 빨리 캐요'], s_fog: ['sky', 0, '안개를 보고 날씨를 알려 줘요'], s_mush: ['hp', 20, '포자를 쐬어요. 체력 +20'], s_bfly: ['bond', 4, '나비와 놀아요. 둘레 동료와 친해져요'],
   s_ring: ['food', 14, '차려 먹어요. 배부름 +14'], s_wreath: ['give', { grain: 2 }, '곡식을 꺼내요'], s_salt: ['hp', 15, '소금 등 곁에서 쉬어요. 체력 +15'], s_ice: ['heal', 20, '시원하게 해 줘요. 둘레 동료 체력 +20%'], s_foots: ['hp', 25, '발을 담가요. 체력 +25'], s_boat: ['give', { fish: 1, wood: 2 }, '떠내려온 것을 꺼내요'],
   s_maple: ['give', { wood: 3 }, '떨어진 가지를 주워요'], s_xylo: ['call', 0, '수정을 울려 따라오는 동료를 모아요'], s_bamb: ['rest', 0, '물을 먹여요. 둘레 동료 스태미너가 다 차요'], s_nest: ['give', { egg: 1 }, '들판에서 주운 알을 품어요. 먹는 알도 하루 한 번 나와요'], s_bolt: ['buff', 'hit', '벼락의 힘을 빌려요. 5분 동안 더 세게 때려요'], s_cliff: ['give', { fossil: 1 }, '돌 틈에서 화석을 꺼내요'],
   s_stal: ['put', 0, '밤에 둘레를 밝혀요'], s_map: ['day', 0, '오늘 들판에서 일어난 일을 알려 줘요'], s_flag: ['me', 0, '내 능력치를 봐요'],
   u_fdry: ['swap', [{ fish: 3 }, { roast: 4 }], '물고기 3마리로 구운 고기 4개를 만들어요'], u_smoke: ['swap', [{ meat: 3 }, { roast: 4 }], '생고기 3개로 구운 고기 4개를 만들어요'], u_pot: ['swap', [{ meat: 1, root: 1 }, { stew: 1 }], '생고기 1개와 뿌리채소 1개로 고깃국을 끓여요'],
   u_sack: ['give', { grain: 2 }, '곡식을 꺼내요'], u_bjar: ['give', { berry: 5 }, '열매를 꺼내요'], u_rhang: ['give', { root: 2 }, '뿌리채소를 꺼내요'], u_fbowl: ['give', { fish: 2 }, '물고기를 꺼내요'],
-  u_sun: ['warm', 30, '햇볕을 모아요. 온기 +30'], u_tub: ['hp', 25, '따뜻한 물에 몸을 담가요. 체력 +25'], u_star: ['buff', 'cut', '하늘 쇠의 힘을 빌려요. 5분 동안 더 빨리 캐요'], u_bell: ['call', 0, '종을 쳐서 따라오는 동료를 모아요'], u_olamp: ['put', 0, '밤에 둘레를 넓게 밝혀요'],
+  u_sun: ['warm', 30, '햇볕을 모아요. 추위 -30'], u_tub: ['hp', 25, '따뜻한 물에 몸을 담가요. 체력 +25'], u_star: ['buff', 'cut', '하늘 쇠의 힘을 빌려요. 5분 동안 더 빨리 캐요'], u_bell: ['call', 0, '종을 쳐서 따라오는 동료를 모아요'], u_olamp: ['put', 0, '밤에 둘레를 넓게 밝혀요'],
   u_ftab: ['food', 12, '차려 먹어요. 배부름 +12'], u_otab: ['food', 16, '차려 먹어요. 배부름 +16'], u_fstel: ['book', 0, '만난 동물을 그려 둔 도감을 봐요'], u_mobile: ['bond', 3, '흔들며 놀아요. 둘레 동료와 친해져요'], u_dolly: ['bond', 3, '물고 놀아요. 둘레 동료와 친해져요'],
   cavem: ['put', 0, '걸어 들어가면 동굴 속이에요'], cavex: ['put', 0, '걸어 나가면 바깥이에요'],
   rgate: ['buff', 'run', '옛 길을 떠올려요. 5분 동안 더 빨리 걸어요'], bigsk: ['buff', 'hit', '용기를 얻어요. 5분 동안 더 세게 때려요'], well: ['food', 10, '우물물을 마셔요. 배부름 +10'], steps: ['hp', 15, '앉아서 쉬어요. 체력 +15'], bfoot: ['heal', 20, '물을 먹여요. 둘레 동료 체력 +20%'],
@@ -139,7 +139,7 @@ export const FN = {
   pots: ['food', 8, '물을 마셔요. 배부름 +8'], slab: ['food', 10, '차려 먹어요. 배부름 +10'], feast: ['food', 20, '한 상 차려 먹어요. 배부름 +20'], cutab: ['food', 14, '차려 먹어요. 배부름 +14'], vertab: ['food', 12, '차려 먹어요. 배부름 +12'], spring: ['food', 12, '샘물을 마셔요. 배부름 +12'],
   basket: ['give', { berry: 4 }, '열매를 꺼내요'], logs: ['give', { wood: 4 }, '장작을 꺼내요'], vase: ['give', { grain: 1 }, '곡식을 꺼내요'], nest: ['give', { egg: 1 }, '들판에서 주운 알을 품어요. 먹는 알도 하루 한 번 나와요'], eggcr: ['give', { egg: 1 }, '알을 꺼내요'], shells: ['give', { fish: 1 }, '물고기를 찾아요'], amberD: ['give', { fossil: 1 }, '호박 속 화석을 꺼내요'],
   herbs: ['hp', 15, '약초를 발라요. 체력 +15'], shield: ['hp', 10, '숨을 골라요. 체력 +10'], dolmen: ['hp', 25, '고인돌 밑에서 쉬어요. 체력 +25'], rug2: ['hp', 12, '누워서 쉬어요. 체력 +12'],
-  screen: ['warm', 25, '바람을 피해요. 온기 +25'], horncoat: ['warm', 35, '털옷을 걸쳐요. 온기 +35'], rug1: ['warm', 25, '덮고 쉬어요. 온기 +25'], ribs: ['warm', 30, '안에 들어가 쉬어요. 온기 +30'],
+  screen: ['warm', 25, '바람을 피해요. 추위 -25'], horncoat: ['warm', 35, '털옷을 걸쳐요. 추위 -35'], rug1: ['warm', 25, '덮고 쉬어요. 추위 -25'], ribs: ['warm', 30, '안에 들어가 쉬어요. 추위 -30'],
   loom: ['swap', [{ fiber: 8 }, { hide: 1 }], '풀 8개로 가죽 1개를 만들어요'], mill: ['swap', [{ grain: 2 }, { bread: 1 }], '곡식 2개로 빵 1개를 만들어요'],
   anvil: ['buff', 'cut', '도구를 다듬어요. 5분 동안 더 빨리 캐요'], spears: ['buff', 'hit', '창을 벼려요. 5분 동안 더 세게 때려요'], totem: ['buff', 'hit', '힘을 빌어요. 5분 동안 더 세게 때려요'], statue: ['buff', 'hit', '용기를 얻어요. 5분 동안 더 세게 때려요'], skull: ['buff', 'hit', '용기를 얻어요. 5분 동안 더 세게 때려요'],
   obsrap: ['buff', 'run', '랩터처럼 달려요. 5분 동안 더 빨리 걸어요'], tusk: ['buff', 'run', '문을 지나요. 5분 동안 더 빨리 걸어요'], footrug: ['buff', 'run', '발을 풀어요. 5분 동안 더 빨리 걸어요'],
@@ -150,7 +150,7 @@ export const FN = {
   wtrough: ['rest', 0, '물을 먹여요. 둘레 동료 스태미너가 다 차요'], pondw: ['rest', 0, '물놀이를 해요. 둘레 동료 스태미너가 다 차요'], hayrack: ['give', { fiber: 4 }, '마른풀을 꺼내요'], eggs: ['give', { egg: 1 }, '들판에서 주운 알을 품어요. 먹는 알도 하루 한 번 나와요'],
   dpost: ['bond', 2, '등을 긁어 줘요. 둘레 동료와 친해져요'], dball: ['bond', 3, '공놀이를 해요. 둘레 동료와 친해져요'], claws: ['bond', 2, '발톱을 갈아요. 둘레 동료와 친해져요'], chew: ['bond', 2, '뼈를 씹어요. 둘레 동료와 친해져요'], hurdle: ['bond', 3, '뛰어넘으며 놀아요. 둘레 동료와 친해져요'], flarch: ['bond', 2, '함께 지나가요. 둘레 동료와 친해져요'],
   p_tree: ['give', { wood: 2 }, '가지를 주워요'], p_pine: ['give', { wood: 2 }, '가지를 주워요'], p_palm: ['give', { berry: 2 }, '열매를 따요'], p_cactus: ['food', 5, '즙을 마셔요. 배부름 +5'], p_fern: ['give', { fiber: 2 }, '잎을 따요'], p_mush: ['food', 6, '버섯을 먹어요. 배부름 +6'], p_flower: ['bond', 1, '꽃을 나눠요. 둘레 동료와 친해져요'], p_reed: ['give', { fiber: 2 }, '줄기를 따요'], p_rock: ['give', { stone: 2 }, '돌을 떼어요'],
-  f_dirt: ['put', 0, '걸음이 5% 빨라요'], f_log: ['put', 0, '걸음이 10% 빨라요'], f_stone: ['put', 0, '걸음이 15% 빨라요'], f_step: ['put', 0, '걸음이 15% 빨라요'], f_red: ['put', 0, '걸음이 5% 빨라요'], f_bridge: ['put', 0, '물 위를 걸어요'], f_hay: ['put', 0, '밟고 있으면 온기가 천천히 줄어요'], f_pelt: ['put', 0, '밟고 있으면 온기가 천천히 줄어요'],
+  f_dirt: ['put', 0, '걸음이 5% 빨라요'], f_log: ['put', 0, '걸음이 10% 빨라요'], f_stone: ['put', 0, '걸음이 15% 빨라요'], f_step: ['put', 0, '걸음이 15% 빨라요'], f_red: ['put', 0, '걸음이 5% 빨라요'], f_bridge: ['put', 0, '물 위를 걸어요'], f_hay: ['put', 0, '밟고 있으면 추위가 천천히 올라요'], f_pelt: ['put', 0, '밟고 있으면 추위가 천천히 올라요'],
 };
 for (const k in B) { if (k.startsWith('f_') && !FN[k]) FN[k] = ['put', 0, '두면 화석이 1% 더 잘 나와요']; if (k.startsWith('t_')) FN[k] = ['put', 0, '두면 때리는 힘이 2% 세져요']; if (B[k].k === 'w' && !FN[k]) FN[k] = ['put', 0, B[k].door ? '나만 드나들어요' : '맹수를 막아요']; }
 export const FWALK = { f_flint: .12, f_cu: .15, f_obs: .15, f_bone: .1, f_egg: .1, f_foss: .15, f_dirt: .05, f_red: .05, f_log: .1, f_stone: .15, f_step: .15 };
