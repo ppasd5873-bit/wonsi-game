@@ -1,5 +1,3 @@
-// 인터넷이 되면 새것을, 안 되면 담아 둔 것을 쓴다
-const V='wm-95a8705f',L=["./", "app.webmanifest", "game.js", "img/atlas.webp"];
-addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))))});
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('wm-')&&n!==V).map(n=>caches.delete(n)))).then(()=>clients.claim())));
-addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin||e.request.url.includes('ver.json'))return;e.respondWith(fetch(e.request.url,{cache:'no-cache'}).then(r=>{if(r.ok){const q=r.clone();caches.open(V).then(c=>c.put(e.request,q))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+// 닫힌 주소: 담아 둔 옛 게임을 지운다
+addEventListener('install',()=>skipWaiting());
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('wm-')).map(n=>caches.delete(n)))).then(()=>clients.claim())));
